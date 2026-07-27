@@ -35,4 +35,9 @@ public class CompanyRepositoryAdapter implements CompanyRepositoryPort {
     public Optional<Company> findByUserId(UUID userId) {
         return companyRepo.findByUserId(userId).map(CompanyJpaEntity::toDomain);
     }
+
+    @Override
+    public boolean existsByIdentifiantUnique(String identifiantUnique) {
+        return companyRepo.existsByIdentifiantUnique(identifiantUnique);
+    }
 }

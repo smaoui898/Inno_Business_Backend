@@ -13,4 +13,5 @@ public interface SpringCompanyRepository extends JpaRepository<CompanyJpaEntity,
     List<CompanyJpaEntity> findAllByUserId(UUID userId);
     List<CompanyJpaEntity> findAllByManagerId(UUID managerId);
     boolean existsByIdAndUserId(UUID id, UUID userId);
+    boolean existsByIdentifiantUnique(String identifiantUnique);
 }

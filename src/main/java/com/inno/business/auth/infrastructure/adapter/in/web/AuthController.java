@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 
+import com.inno.business.auth.domain.port.in.CheckIdentifiantUseCase;
 import com.inno.business.auth.domain.port.in.GetCurrentUserUseCase;
 import com.inno.business.auth.domain.port.in.LoginUseCase;
 import com.inno.business.auth.domain.port.in.RegisterUseCase;
@@ -44,6 +45,7 @@ public class AuthController {
     private final RegisterUseCase registerUseCase;
     private final GetCurrentUserUseCase getCurrentUserUseCase;
     private final JwtService jwtService;
+    private final CheckIdentifiantUseCase checkIdentifiantUseCase;
 
     private ResponseCookie buildAccessCookie(String token) {
     return ResponseCookie.from("access_token", token)
@@ -72,11 +74,12 @@ public class AuthController {
 
     public AuthController(LoginUseCase loginUseCase, RegisterUseCase registerUseCase, 
                             GetCurrentUserUseCase getCurrentUserUseCase,
-                            JwtService jwtService) {
+                            JwtService jwtService, CheckIdentifiantUseCase checkIdentifiantUseCase) {
         this.loginUseCase = loginUseCase;
         this.registerUseCase = registerUseCase;
         this.getCurrentUserUseCase = getCurrentUserUseCase;
         this.jwtService = jwtService;
+        this.checkIdentifiantUseCase = checkIdentifiantUseCase;
     }
 
     @PostMapping("/login")
@@ -180,6 +183,13 @@ public class AuthController {
             return ResponseEntity.ok().build();
         }
         return ResponseEntity.ok(Map.of("token", newAccess));
+    }
+
+    @GetMapping("/check-identifiant")
+    @Operation(summary = "Vérifier la disponibilité d'un identifiant")
+    public ResponseEntity<Map<String, Boolean>> checkIdentifiant(@RequestParam String value) {
+        boolean taken = checkIdentifiantUseCase.isTaken(value);
+        return ResponseEntity.ok(Map.of("available", !taken));   // available=true si LIBRE
     }
 
     @PostMapping("/logout")

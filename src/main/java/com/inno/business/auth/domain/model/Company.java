@@ -23,7 +23,12 @@ public class Company {
     private final boolean active;
     private final LocalDateTime createdAt;
 
-    public Company(UUID id, UUID userId, TypeSociete typeSociete, String societeCode, String nomGroupe, String raisonSociale, String identifiantUnique, String adresse, String ville, String emailSociete, String telephoneSociete, String rneDocumentPath, String patenteDocumentPath, LocalDateTime createdAt, boolean active, java.lang.String cinGerantDocumentPath, java.util.UUID managerId) {
+    public Company(UUID id, UUID userId, TypeSociete typeSociete, 
+        String societeCode, String nomGroupe, String raisonSociale, 
+        String identifiantUnique, String adresse, String ville, String emailSociete, 
+        String telephoneSociete, String rneDocumentPath, String patenteDocumentPath, 
+        LocalDateTime createdAt, boolean active, java.lang.String cinGerantDocumentPath, 
+        java.util.UUID managerId) {
 
         if (userId == null) {
             throw new IllegalArgumentException("L'identifiant utilisateur est obligatoire");

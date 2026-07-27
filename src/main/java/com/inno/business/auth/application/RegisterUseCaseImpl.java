@@ -64,20 +64,23 @@ public class RegisterUseCaseImpl implements RegisterUseCase {
         User savedUser = userRepository.save(user);
 
         Company company = new Company(
-                null,
-                savedUser.getId(), // FK vers users
-                TypeSociete.fromString(cmd.typeSociete()),
-                cmd.nomGroupe(),
-                cmd.raisonSociale(),
-                cmd.identifiantUnique(),
-                cmd.adresse(),
-                cmd.ville(),
-                cmd.emailSociete(),
-                cmd.telephoneSociete(),
-                rnePath,
-                patentePath,
-                cinGerantPath,
-                LocalDateTime.now(), false, null, null
+            null,                                       // id
+            savedUser.getId(),                          // userId
+            TypeSociete.fromString(cmd.typeSociete()),  // typeSociete
+            null,                           // societeCode
+            cmd.nomGroupe(),                            // nomGroupe
+            cmd.raisonSociale(),                        // raisonSociale
+            cmd.identifiantUnique(),                    // identifiantUnique
+            cmd.adresse(),                              // adresse
+            cmd.ville(),                                // ville
+            cmd.emailSociete(),                         // emailSociete
+            cmd.telephoneSociete(),                     // telephoneSociete
+            rnePath,                                    // rneDocumentPath
+            patentePath,                                // patenteDocumentPath
+            LocalDateTime.now(),                        // createdAt
+            false,                                      // active
+            cinGerantPath,                              // cinGerantDocumentPath
+            null                                        // managerId
         );
         companyRepository.save(company);
         return new RegisterResult("Compte créé avec succès", user.getEmailValue()); //resultat

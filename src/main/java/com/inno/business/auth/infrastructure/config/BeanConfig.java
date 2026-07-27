@@ -3,9 +3,11 @@ package com.inno.business.auth.infrastructure.config;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import com.inno.business.auth.application.CheckIdentifiantUseCaseImpl;
 import com.inno.business.auth.application.GetCurrentUserUseCaseImpl;
 import com.inno.business.auth.application.LoginUseCaseImpl;
 import com.inno.business.auth.application.RegisterUseCaseImpl;
+import com.inno.business.auth.domain.port.in.CheckIdentifiantUseCase;
 import com.inno.business.auth.domain.port.in.GetCurrentUserUseCase;
 import com.inno.business.auth.domain.port.in.LoginUseCase;
 import com.inno.business.auth.domain.port.in.RegisterUseCase;
@@ -97,5 +99,10 @@ public class BeanConfig {
     @Bean
     public GetCurrentUserUseCase getCurrentUserUseCase(UserRepositoryPort userRepository) {
         return new GetCurrentUserUseCaseImpl(userRepository);
+    }
+
+    @Bean
+    public CheckIdentifiantUseCase checkIdentifiantUseCase(CompanyRepositoryPort companyRepository) {
+        return new CheckIdentifiantUseCaseImpl(companyRepository);
     }
 }

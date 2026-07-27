@@ -49,6 +49,7 @@ public class SecurityConfig {
                         "/api/auth/register",  //public
                         "/api/auth/refresh",
                         "/api/auth/logout",
+                        "/api/auth/check-identifiant",
                         "/swagger-ui.html",
                         "/swagger-ui/**",
                         "/v3/api-docs",
