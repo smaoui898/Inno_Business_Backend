@@ -43,7 +43,7 @@ public class AssignManagerUseCaseImpl implements AssignManagerUseCase {
                 societe.getEmailSociete(), societe.getTelephoneSociete(),
                 societe.getRneDocumentPath(), societe.getPatenteDocumentPath(),
                 societe.getCinGerantDocumentPath(),
-                cmd.managerId(),    // null = désassigner
+                cmd.managerIds(),    // null = désassigner
                 societe.isActive(), societe.getCreatedAt()
         );
 

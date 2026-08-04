@@ -13,4 +13,5 @@ public interface ManagerRepositoryPort {
     Optional<User>    findById(UUID id);
     boolean           existsByEmail(String email);
     void              deleteById(UUID id);
+    void updatePassword(UUID id, String encodedPassword);
 }

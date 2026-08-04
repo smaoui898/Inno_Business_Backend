@@ -1,5 +1,6 @@
 package com.inno.business.management.companie.application;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.UUID;
 
 import com.inno.business.auth.domain.model.TypeSociete;
@@ -47,7 +48,7 @@ public class CreateSocieteUseCaseImpl implements CreateSocieteUseCase{
                 cmd.emailSociete(),
                 cmd.telephoneSociete(),
                 rnePath, patentePath, cinPath,
-                null,   // pas de manager à la création
+                List.of(),
                 true,   // active par défaut
                 LocalDateTime.now()
         );

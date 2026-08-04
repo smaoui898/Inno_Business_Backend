@@ -18,6 +18,7 @@ import com.inno.business.auth.domain.port.out.PasswordVerifierPort;
 import com.inno.business.auth.domain.port.out.TokenGeneratorPort;
 import com.inno.business.auth.domain.port.out.UserRepositoryPort;
 import com.inno.business.management.companie.application.AssignManagerUseCaseImpl;
+import com.inno.business.management.companie.application.ChangeManagerPasswordUseCaseImpl;
 import com.inno.business.management.companie.application.CreateManagerUseCaseImpl;
 import com.inno.business.management.companie.application.CreateSocieteUseCaseImpl;
 import com.inno.business.management.companie.application.DeleteSocieteUseCaseImpl;
@@ -25,6 +26,7 @@ import com.inno.business.management.companie.application.GetSocietesUseCaseImpl;
 import com.inno.business.management.companie.application.UpdateManagerUseCaseImpl;
 import com.inno.business.management.companie.application.UpdateSocieteUseCaseImpl;
 import com.inno.business.management.companie.domain.ports.in.AssignManagerUseCase;
+import com.inno.business.management.companie.domain.ports.in.ChangeManagerPasswordUseCase;
 import com.inno.business.management.companie.domain.ports.in.CreateManagerUseCase;
 import com.inno.business.management.companie.domain.ports.in.CreateSocieteUseCase;
 import com.inno.business.management.companie.domain.ports.in.DeleteSocieteUseCase;
@@ -104,5 +106,12 @@ public class BeanConfig {
     @Bean
     public CheckIdentifiantUseCase checkIdentifiantUseCase(CompanyRepositoryPort companyRepository) {
         return new CheckIdentifiantUseCaseImpl(companyRepository);
+    }
+
+    @Bean
+    public ChangeManagerPasswordUseCase changeManagerPasswordUseCase(UserRepositoryPort userRepository,
+            ManagerRepositoryPort managerRepository,
+            PasswordEncoderPort passwordEncoder) {
+        return new ChangeManagerPasswordUseCaseImpl(userRepository, managerRepository, passwordEncoder);
     }
 }

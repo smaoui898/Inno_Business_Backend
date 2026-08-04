@@ -17,10 +17,15 @@ public class GetSocietesUseCaseImpl implements GetSocietesUseCase {
         this.societeRepository = societeRepository;
     }
 
-   @Override
-    public List<Societe> execute(String ownerEmail) {
-        User owner = userRepository.findByEmail(ownerEmail)
+    @Override
+    public List<Societe> execute(String userEmail) {
+        User user = userRepository.findByEmail(userEmail)
                 .orElseThrow(() -> new RuntimeException("Utilisateur non trouvé"));
-        return societeRepository.findAllByOwnerId(owner.getId());
-}
+
+        // Manager → ses sociétés ASSIGNÉES ; Owner → ses sociétés POSSÉDÉES
+        if ("ROLE_MANAGER".equals(user.getRole())) {
+            return societeRepository.findAllByManagerId(user.getId());
+        }
+        return societeRepository.findAllByOwnerId(user.getId());
+    }
 }

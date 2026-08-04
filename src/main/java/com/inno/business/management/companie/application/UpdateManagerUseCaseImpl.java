@@ -62,7 +62,7 @@ public class UpdateManagerUseCaseImpl implements UpdateManagerUseCase {
         // Désassigner les sociétés qui ne sont plus dans la liste
         for (Societe s : actuelles) {
             if (!cmd.societeIds().contains(s.getId())) {
-                societeRepository.save(buildWithManager(s, null));
+                societeRepository.save(s.withManagerRemoved(cmd.managerId()));
             }
         }
 
@@ -72,7 +72,7 @@ public class UpdateManagerUseCaseImpl implements UpdateManagerUseCase {
                 throw new UnauthorizedAccessException();
             Societe s = societeRepository.findById(id)
                     .orElseThrow(() -> new SocieteNotFoundException(id.toString()));
-            societeRepository.save(buildWithManager(s, cmd.managerId()));
+            societeRepository.save(s.withManagerAdded(cmd.managerId()));
             return true;
         }).toList();
 
@@ -83,18 +83,6 @@ public class UpdateManagerUseCaseImpl implements UpdateManagerUseCase {
                 updatedManager.getEmailValue(),
                 updatedManager.getTelephone(),
                 assignedIds
-        );
-    }
-
-    // Crée une nouvelle instance de Societe avec le managerId fourni
-    private Societe buildWithManager(Societe s, UUID managerId) {
-        return new Societe(
-                s.getId(), s.getOwnerId(), s.getSocieteCode(),
-                s.getTypeSociete(), s.getRaisonSociale(), s.getIdentifiantUnique(),
-                s.getAdresse(), s.getVille(), s.getEmailSociete(), s.getTelephoneSociete(),
-                s.getRneDocumentPath(), s.getPatenteDocumentPath(), s.getCinGerantDocumentPath(),
-                managerId,       // ← seul champ qui change
-                s.isActive(), s.getCreatedAt()
         );
     }
 

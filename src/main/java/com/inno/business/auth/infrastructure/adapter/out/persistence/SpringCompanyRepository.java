@@ -5,13 +5,16 @@ import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 public interface SpringCompanyRepository extends JpaRepository<CompanyJpaEntity, UUID> {
    //pour auth 
     Optional<CompanyJpaEntity> findByUserId(UUID userId);
     //pour societe 
     List<CompanyJpaEntity> findAllByUserId(UUID userId);
-    List<CompanyJpaEntity> findAllByManagerId(UUID managerId);
+    @Query("SELECT c FROM CompanyJpaEntity c JOIN c.managerIds m WHERE m = :managerId")
+    List<CompanyJpaEntity> findAllByManagerId(@Param("managerId") UUID managerId);
     boolean existsByIdAndUserId(UUID id, UUID userId);
     boolean existsByIdentifiantUnique(String identifiantUnique);
 }

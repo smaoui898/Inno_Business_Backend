@@ -72,4 +72,12 @@ public class ManagerRepositoryAdapter implements ManagerRepositoryPort {
     public boolean existsByEmail(String email) {
         return userRepo.existsByEmail(email);
     }
+
+    @Override
+    public void updatePassword(UUID id, String encodedPassword) {
+        UserJpaEntity entity = userRepo.findById(id)
+                .orElseThrow(() -> new RuntimeException("Manager non trouvé : " + id));
+        entity.setPassword(encodedPassword);
+        userRepo.save(entity);
+    }
 }

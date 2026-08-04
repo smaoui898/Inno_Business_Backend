@@ -82,7 +82,7 @@ public class SocieteRepositoryAdapter implements SocieteRepositoryPort {
         entity.setRneDocumentPath(societe.getRneDocumentPath());
         entity.setPatenteDocumentPath(societe.getPatenteDocumentPath());
         entity.setCinGerantDocumentPath(societe.getCinGerantDocumentPath());
-        entity.setManagerId(societe.getManagerId());
+        entity.setManagerIds(new java.util.HashSet<>(societe.getManagerIds()));
         entity.setActive(societe.isActive());
 
         // Génère le code si absent
@@ -128,7 +128,7 @@ public class SocieteRepositoryAdapter implements SocieteRepositoryPort {
                 e.getRneDocumentPath(),
                 e.getPatenteDocumentPath(),
                 e.getCinGerantDocumentPath(),
-                e.getManagerId(),
+                new java.util.ArrayList<>(e.getManagerIds()),
                 e.isActive(),
                 e.getCreatedAt()
         );

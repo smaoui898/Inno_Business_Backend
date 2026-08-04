@@ -22,37 +22,32 @@ public class UpdateSocieteUseCaseImpl implements UpdateSocieteUseCase {
 
     @Override
     public Societe execute(UpdateSocieteCommand cmd) {
-        // 1. Récupération de l'owner via son email
-        User owner = userRepository.findByEmail(cmd.ownerEmail())
+        User user = userRepository.findByEmail(cmd.ownerEmail())
                 .orElseThrow(() -> new RuntimeException("Utilisateur non trouvé"));
-
-        // 2. Vérification que la société appartient à cet owner
-        if (!societeRepository.existsByIdAndOwnerId(cmd.societeId(), owner.getId()))
-            throw new UnauthorizedAccessException();
 
         Societe existing = societeRepository.findById(cmd.societeId())
                 .orElseThrow(() -> new SocieteNotFoundException(cmd.societeId().toString()));
 
-        // Création d'une nouvelle instance avec les champs mis à jour
-        Societe updated = new Societe(
-                existing.getId(),
-                existing.getOwnerId(),
-                existing.getSocieteCode(),
-                existing.getTypeSociete(),
-                cmd.raisonSociale() != null ? cmd.raisonSociale() : existing.getRaisonSociale(),
-                cmd.identifiantUnique() != null ? cmd.identifiantUnique() : existing.getIdentifiantUnique(),
-                cmd.adresse() != null ? cmd.adresse() : existing.getAdresse(),
-                cmd.ville() != null ? cmd.ville() : existing.getVille(),
-                cmd.emailSociete() != null ? cmd.emailSociete() : existing.getEmailSociete(),
-                cmd.telephoneSociete() != null ? cmd.telephoneSociete() : existing.getTelephoneSociete(),
-                existing.getRneDocumentPath(),
-                existing.getPatenteDocumentPath(),
-                existing.getCinGerantDocumentPath(),
-                existing.getManagerId(),
-                existing.isActive(),
-                existing.getCreatedAt()
-        );
+        // Autorisé si owner de la société OU manager assigné
+        boolean isOwner            = user.getId().equals(existing.getOwnerId());
+        boolean isAssignedManager = existing.getManagerIds().contains(user.getId());
+        if (!isOwner && !isAssignedManager) {
+            throw new UnauthorizedAccessException();
+        }
 
-        return societeRepository.save(updated); // teb3a adapter
+        Societe updated = new Societe(
+                existing.getId(), existing.getOwnerId(), existing.getSocieteCode(),
+                existing.getTypeSociete(),
+                cmd.raisonSociale()     != null ? cmd.raisonSociale()     : existing.getRaisonSociale(),
+                cmd.identifiantUnique() != null ? cmd.identifiantUnique() : existing.getIdentifiantUnique(),
+                cmd.adresse()           != null ? cmd.adresse()           : existing.getAdresse(),
+                cmd.ville()             != null ? cmd.ville()             : existing.getVille(),
+                cmd.emailSociete()      != null ? cmd.emailSociete()      : existing.getEmailSociete(),
+                cmd.telephoneSociete()  != null ? cmd.telephoneSociete()  : existing.getTelephoneSociete(),
+                existing.getRneDocumentPath(), existing.getPatenteDocumentPath(),
+                existing.getCinGerantDocumentPath(),
+                existing.getManagerIds(), existing.isActive(), existing.getCreatedAt()
+        );
+        return societeRepository.save(updated);
     }
 }

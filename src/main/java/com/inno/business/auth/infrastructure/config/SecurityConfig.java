@@ -1,5 +1,6 @@
 package com.inno.business.auth.infrastructure.config;
 
+import org.springframework.http.HttpMethod;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -24,6 +25,9 @@ import java.util.List;
 
 import com.inno.business.auth.infrastructure.security.JwtAuthFilter;
 
+import jakarta.servlet.http.HttpServletResponse;
+
+
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
@@ -44,22 +48,27 @@ public class SecurityConfig {
                 .cors(c -> c.configurationSource(corsConfigurationSource()))
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> auth
-                .requestMatchers(
-                        "/api/auth/login",  // public : not connected yet
-                        "/api/auth/register",  //public
-                        "/api/auth/refresh",
-                        "/api/auth/logout",
-                        "/api/auth/check-identifiant",
-                        "/swagger-ui.html",
-                        "/swagger-ui/**",
-                        "/v3/api-docs",
-                        "/v3/api-docs/**",
-                        "/v3/api-docs.yaml",
-                        "/swagger-resources/**",
-                        "/webjars/**"
-                ).permitAll()
-                .anyRequest().authenticated() // ← /api/auth/me : authentification requise
+                    .requestMatchers(
+                            "/api/auth/login", "/api/auth/register", "/api/auth/refresh",
+                            "/api/auth/logout", "/api/auth/check-identifiant",
+                            "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs", "/v3/api-docs/**",
+                            "/v3/api-docs.yaml", "/swagger-resources/**", "/webjars/**"
+                    ).permitAll()
+
+                    // ---- Owner uniquement (RBAC) ----
+                    .requestMatchers(HttpMethod.POST,   "/api/societes").hasAnyRole("USER", "ADMIN")
+                    .requestMatchers(HttpMethod.DELETE, "/api/societes/**").hasAnyRole("USER", "ADMIN")
+                    .requestMatchers(HttpMethod.PUT,    "/api/societes/*/manager").hasAnyRole("USER", "ADMIN")
+                    .requestMatchers("/api/managers", "/api/managers/**").hasAnyRole("USER", "ADMIN")
+
+                    // ---- Le reste : authentifié (owner OU manager) ----
+                    .anyRequest().authenticated()
                 )
+                    .exceptionHandling(e -> e
+                        .authenticationEntryPoint((request, response, ex) ->
+                                response.sendError(HttpServletResponse.SC_UNAUTHORIZED))   // pas authentifié → 401
+                        .accessDeniedHandler((request, response, ex) ->
+                                response.sendError(HttpServletResponse.SC_FORBIDDEN)))      // authentifié mais interdit → 403
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authenticationProvider(authenticationProvider()) //dÃ©sactive les sessions
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);

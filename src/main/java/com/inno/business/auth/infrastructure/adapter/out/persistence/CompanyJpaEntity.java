@@ -7,7 +7,9 @@ import java.util.UUID;
 import com.inno.business.auth.domain.model.Company;
 import com.inno.business.auth.domain.model.TypeSociete;
 
+import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -74,8 +76,11 @@ public class CompanyJpaEntity {
     @Column(name = "cin_gerant_document_path")
     private String cinGerantDocumentPath;
     //pour le manager assigné (nullable)
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "company_managers", joinColumns = @JoinColumn(name = "company_id"))
     @Column(name = "manager_id")
-    private UUID managerId;
+    private java.util.Set<UUID> managerIds = new java.util.HashSet<>();
+
     // pour le status de company (active ou inactive)
     @Column(nullable = false, columnDefinition = "boolean default true")
     private boolean active = true;
@@ -100,7 +105,6 @@ public class CompanyJpaEntity {
         e.rneDocumentPath = c.getRneDocumentPath();
         e.patenteDocumentPath = c.getPatenteDocumentPath();
         e.cinGerantDocumentPath = c.getCinGerantDocumentPath();
-        e.managerId = c.getManagerId();
         e.active = c.isActive();
         e.createdAt = c.getCreatedAt();
         return e;

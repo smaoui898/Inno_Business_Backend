@@ -16,7 +16,7 @@ public record SocieteResponseDto(
         String        ville,
         String        emailSociete,
         String        telephoneSociete,
-        UUID          managerId,
+        java.util.List<ManagerResponseDto> responsables,
         boolean       active,
         LocalDateTime createdAt
 ) {}

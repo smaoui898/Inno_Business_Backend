@@ -9,6 +9,5 @@ public record UpdateManagerRequestDto(
         String telephone,
         List<UUID> societeIds
         ) {
-    // pas besoin de getters/setters/constructeurs ici, c’est un record
 
 }

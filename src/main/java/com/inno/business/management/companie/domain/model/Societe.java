@@ -1,6 +1,7 @@
 package com.inno.business.management.companie.domain.model;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.UUID;
 
 import com.inno.business.auth.domain.model.TypeSociete;
@@ -21,7 +22,7 @@ public class Societe {
     private final String patenteDocumentPath;
     private final String cinGerantDocumentPath;
     // nullable — manager assigné
-    private final UUID managerId;
+    private final List<UUID> managerIds;
     private final boolean active;
     private final LocalDateTime createdAt;
 
@@ -30,7 +31,7 @@ public class Societe {
             String identifiantUnique, String adresse, String ville,
             String emailSociete, String telephoneSociete,
             String rneDocumentPath, String patenteDocumentPath,
-            String cinGerantDocumentPath, UUID managerId,
+            String cinGerantDocumentPath, List<UUID> managerIds,
             boolean active, LocalDateTime createdAt) {
 
         if (ownerId == null) {
@@ -56,7 +57,7 @@ public class Societe {
         this.rneDocumentPath = rneDocumentPath;
         this.patenteDocumentPath = patenteDocumentPath;
         this.cinGerantDocumentPath = cinGerantDocumentPath;
-        this.managerId = managerId;
+        this.managerIds = managerIds != null ? List.copyOf(managerIds) : List.of();
         this.active = active;
         this.createdAt = createdAt;
 
@@ -114,8 +115,8 @@ public class Societe {
         return cinGerantDocumentPath;
     }
 
-    public UUID getManagerId() {
-        return managerId;
+    public List<UUID> getManagerIds() {
+        return managerIds;
     }
 
     public boolean isActive() {
@@ -124,5 +125,24 @@ public class Societe {
 
     public LocalDateTime getCreatedAt() {
         return createdAt;
+    }
+
+    // méthodes métier (ajout/retrait d'un manager → nouvelle instance)
+    public Societe withManagerAdded(UUID managerId) {
+        if (managerIds.contains(managerId)) return this;
+        List<UUID> next = new java.util.ArrayList<>(managerIds);
+        next.add(managerId);
+        return copyWithManagers(next);
+    }
+    public Societe withManagerRemoved(UUID managerId) {
+        List<UUID> next = new java.util.ArrayList<>(managerIds);
+        next.remove(managerId);
+        return copyWithManagers(next);
+    }
+    private Societe copyWithManagers(List<UUID> newManagers) {
+        return new Societe(id, ownerId, societeCode, typeSociete, raisonSociale,
+                identifiantUnique, adresse, ville, emailSociete, telephoneSociete,
+                rneDocumentPath, patenteDocumentPath, cinGerantDocumentPath,
+                newManagers, active, createdAt);
     }
 }

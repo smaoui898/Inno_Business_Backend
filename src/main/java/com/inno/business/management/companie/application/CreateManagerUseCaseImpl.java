@@ -2,6 +2,7 @@ package com.inno.business.management.companie.application;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
+import java.util.List;
 
 import com.inno.business.auth.domain.model.User;
 import com.inno.business.auth.domain.port.out.PasswordEncoderPort;
@@ -62,18 +63,9 @@ public class CreateManagerUseCaseImpl implements CreateManagerUseCase {
 
             Societe societe = societeRepository.findById(societeId)
                     .orElseThrow(() -> new SocieteNotFoundException(societeId.toString()));
+            societeRepository.save(societe.withManagerAdded(savedManager.getId()));
 
-            Societe updated = new Societe(
-                    societe.getId(), societe.getOwnerId(), societe.getSocieteCode(),
-                    societe.getTypeSociete(), societe.getRaisonSociale(),
-                    societe.getIdentifiantUnique(), societe.getAdresse(), societe.getVille(),
-                    societe.getEmailSociete(), societe.getTelephoneSociete(),
-                    societe.getRneDocumentPath(), societe.getPatenteDocumentPath(),
-                    societe.getCinGerantDocumentPath(),
-                    savedManager.getId(), // ← assign manager
-                    societe.isActive(), societe.getCreatedAt()
-            );
-            societeRepository.save(updated);
+            societeRepository.save(societe.withManagerAdded(savedManager.getId()));
         }
 
         return new CreateManagerResult(

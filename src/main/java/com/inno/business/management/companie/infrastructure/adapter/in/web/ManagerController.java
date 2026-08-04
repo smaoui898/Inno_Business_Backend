@@ -18,9 +18,11 @@ import org.springframework.web.bind.annotation.RestController;
 import com.inno.business.auth.domain.model.User;
 import com.inno.business.auth.domain.port.out.UserRepositoryPort;
 import com.inno.business.management.companie.domain.ports.in.AssignManagerUseCase;
+import com.inno.business.management.companie.domain.ports.in.ChangeManagerPasswordUseCase;
 import com.inno.business.management.companie.domain.ports.in.CreateManagerUseCase;
 import com.inno.business.management.companie.domain.ports.in.UpdateManagerUseCase;
 import com.inno.business.management.companie.domain.ports.out.ManagerRepositoryPort;
+import com.inno.business.management.companie.infrastructure.adapter.in.web.dto.ChangePasswordRequestDto;
 import com.inno.business.management.companie.infrastructure.adapter.in.web.dto.CreateManagerRequestDto;
 import com.inno.business.management.companie.infrastructure.adapter.in.web.dto.ManagerResponseDto;
 import com.inno.business.management.companie.infrastructure.adapter.in.web.dto.UpdateManagerRequestDto;
@@ -40,18 +42,20 @@ public class ManagerController {
     private final UserRepositoryPort userRepository;
     private final UpdateManagerUseCase updateManagerUseCase;
     private final AssignManagerUseCase assignManagerUseCase;
+    private final ChangeManagerPasswordUseCase changeManagerPasswordUseCase;
 
     public ManagerController(CreateManagerUseCase createManagerUseCase, 
                              ManagerRepositoryPort managerRepository, 
                              UserRepositoryPort userRepository, 
                              UpdateManagerUseCase updateManagerUseCase,
-                             AssignManagerUseCase assignManagerUseCase) {
+                             AssignManagerUseCase assignManagerUseCase,
+                        ChangeManagerPasswordUseCase changeManagerPasswordUseCase) {
         this.createManagerUseCase = createManagerUseCase;
         this.managerRepository = managerRepository;
         this.userRepository = userRepository;
         this.updateManagerUseCase = updateManagerUseCase;
         this.assignManagerUseCase = assignManagerUseCase;
-    }
+        this.changeManagerPasswordUseCase = changeManagerPasswordUseCase;    }
 
     // POST créer un manager 
     @PostMapping
@@ -135,7 +139,7 @@ public class ManagerController {
                 new AssignManagerUseCase.AssignManagerCommand(
                         user.getUsername(),
                         societeId,
-                        null // managerId = null → désassigner
+                        java.util.List.of()
                 )
         );
         return ResponseEntity.noContent().build();
@@ -163,5 +167,19 @@ public class ManagerController {
         managerRepository.deleteById(id);
         return ResponseEntity.noContent().build();
     }
+
+        @PutMapping("/{id}/password")
+        @Operation(summary = "Changer le mot de passe d'un manager")
+        public ResponseEntity<Void> changePassword(
+                @AuthenticationPrincipal UserDetails user,
+                @PathVariable UUID id,
+                @RequestBody ChangePasswordRequestDto dto) {
+
+        changeManagerPasswordUseCase.execute(
+                new ChangeManagerPasswordUseCase.ChangeManagerPasswordCommand(
+                        user.getUsername(), id, dto.password()));
+
+        return ResponseEntity.noContent().build();
+        }
 }
 

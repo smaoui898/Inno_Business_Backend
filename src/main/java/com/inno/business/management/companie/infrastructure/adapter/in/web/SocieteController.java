@@ -26,8 +26,10 @@ import com.inno.business.management.companie.domain.ports.in.DeleteSocieteUseCas
 import com.inno.business.management.companie.domain.ports.in.GetSocietesUseCase;
 import com.inno.business.management.companie.domain.ports.in.UpdateSocieteUseCase;
 import com.inno.business.management.companie.infrastructure.adapter.in.web.dto.AssignManagerRequestDto;
+import com.inno.business.management.companie.infrastructure.adapter.in.web.dto.ManagerResponseDto;
 import com.inno.business.management.companie.infrastructure.adapter.in.web.dto.SocieteResponseDto;
 import com.inno.business.management.companie.infrastructure.adapter.in.web.dto.UpdateSocieteRequestDto;
+import com.inno.business.management.companie.domain.ports.out.ManagerRepositoryPort;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -44,17 +46,20 @@ public class SocieteController {
     private final UpdateSocieteUseCase  updateSocieteUseCase;
     private final DeleteSocieteUseCase  deleteSocieteUseCase;
     private final AssignManagerUseCase  assignManagerUseCase;
+    private final ManagerRepositoryPort managerRepository;
 
     public SocieteController(GetSocietesUseCase getSocietesUseCase,
                              CreateSocieteUseCase createSocieteUseCase,
                              UpdateSocieteUseCase updateSocieteUseCase,
                              DeleteSocieteUseCase deleteSocieteUseCase,
-                             AssignManagerUseCase assignManagerUseCase) {
+                             AssignManagerUseCase assignManagerUseCase,
+                                ManagerRepositoryPort managerRepository) {
         this.getSocietesUseCase   = getSocietesUseCase;
         this.createSocieteUseCase = createSocieteUseCase;
         this.updateSocieteUseCase = updateSocieteUseCase;
         this.deleteSocieteUseCase = deleteSocieteUseCase;
         this.assignManagerUseCase = assignManagerUseCase;
+        this.managerRepository = managerRepository;
     }
 
     // GET toutes les sociétés du groupe 
@@ -145,23 +150,28 @@ public class SocieteController {
             @RequestBody AssignManagerRequestDto dto) {
 
         assignManagerUseCase.execute(
-                new AssignManagerUseCase.AssignManagerCommand(
-                        user.getUsername(), id, dto.managerId()
-                )
+                new AssignManagerUseCase.AssignManagerCommand(user.getUsername(), id, dto.managerIds())
         );
 
         return ResponseEntity.ok().build();
     }
 
     //Mapper 
-    private SocieteResponseDto toDto(Societe s) {
+        private SocieteResponseDto toDto(Societe s) {
+        var responsables = s.getManagerIds().stream()
+                .map(managerRepository::findById)
+                .filter(java.util.Optional::isPresent)
+                .map(java.util.Optional::get)
+                .map(m -> new ManagerResponseDto(
+                        m.getId(), m.getPrenom(), m.getNom(), m.getEmailValue(), m.getTelephone()))
+                .toList();
+
         return new SocieteResponseDto(
-                s.getId(), s.getSocieteCode(),
-                s.getTypeSociete().name(),
+                s.getId(), s.getSocieteCode(), s.getTypeSociete().name(),
                 s.getRaisonSociale(), s.getIdentifiantUnique(),
                 s.getAdresse(), s.getVille(),
                 s.getEmailSociete(), s.getTelephoneSociete(),
-                s.getManagerId(), s.isActive(), s.getCreatedAt()
+                responsables, s.isActive(), s.getCreatedAt()
         );
-    }
+        }
 }
