@@ -23,4 +23,8 @@ public interface BeneficiaireRepositoryPort {
     List<Beneficiaire>     findAllBySiteId(UUID siteId);
     //compter tout les beneficiaires d'un site
     long                   countBySiteId(UUID siteId);
+    //compter les bénéficiaires d'un shift
+    long countByShiftId(UUID shiftId);
+    //désaffecter tous les bénéficiaires d'un shift (shiftId → null)
+    void unassignAllFromShift(UUID shiftId);
 }

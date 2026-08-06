@@ -10,15 +10,14 @@ import com.inno.business.management.companie.domain.ports.out.SocieteRepositoryP
 
 public class UpdateSocieteUseCaseImpl implements UpdateSocieteUseCase {
 
-    private final UserRepositoryPort    userRepository;
+    private final UserRepositoryPort userRepository;
     private final SocieteRepositoryPort societeRepository;
 
     public UpdateSocieteUseCaseImpl(UserRepositoryPort userRepository,
-                                    SocieteRepositoryPort societeRepository) {
-        this.userRepository    = userRepository;
+            SocieteRepositoryPort societeRepository) {
+        this.userRepository = userRepository;
         this.societeRepository = societeRepository;
     }
-
 
     @Override
     public Societe execute(UpdateSocieteCommand cmd) {

@@ -20,6 +20,7 @@ import com.inno.business.auth.domain.port.out.UserRepositoryPort;
 import com.inno.business.management.companie.domain.ports.in.AssignManagerUseCase;
 import com.inno.business.management.companie.domain.ports.in.ChangeManagerPasswordUseCase;
 import com.inno.business.management.companie.domain.ports.in.CreateManagerUseCase;
+import com.inno.business.management.companie.domain.ports.in.DeleteManagerUseCase;
 import com.inno.business.management.companie.domain.ports.in.UpdateManagerUseCase;
 import com.inno.business.management.companie.domain.ports.out.ManagerRepositoryPort;
 import com.inno.business.management.companie.infrastructure.adapter.in.web.dto.ChangePasswordRequestDto;
@@ -43,19 +44,23 @@ public class ManagerController {
     private final UpdateManagerUseCase updateManagerUseCase;
     private final AssignManagerUseCase assignManagerUseCase;
     private final ChangeManagerPasswordUseCase changeManagerPasswordUseCase;
+    private final DeleteManagerUseCase deleteManagerUseCase;
 
-    public ManagerController(CreateManagerUseCase createManagerUseCase, 
-                             ManagerRepositoryPort managerRepository, 
-                             UserRepositoryPort userRepository, 
+    public ManagerController(CreateManagerUseCase createManagerUseCase,
+                             ManagerRepositoryPort managerRepository,
+                             UserRepositoryPort userRepository,
                              UpdateManagerUseCase updateManagerUseCase,
                              AssignManagerUseCase assignManagerUseCase,
-                        ChangeManagerPasswordUseCase changeManagerPasswordUseCase) {
+                             ChangeManagerPasswordUseCase changeManagerPasswordUseCase,
+                             DeleteManagerUseCase deleteManagerUseCase) {
         this.createManagerUseCase = createManagerUseCase;
         this.managerRepository = managerRepository;
         this.userRepository = userRepository;
         this.updateManagerUseCase = updateManagerUseCase;
         this.assignManagerUseCase = assignManagerUseCase;
-        this.changeManagerPasswordUseCase = changeManagerPasswordUseCase;    }
+        this.changeManagerPasswordUseCase = changeManagerPasswordUseCase;
+        this.deleteManagerUseCase = deleteManagerUseCase;
+    }
 
     // POST créer un manager 
     @PostMapping
@@ -145,41 +150,27 @@ public class ManagerController {
         return ResponseEntity.noContent().build();
     }
 
-    // DELETE supprimer définitivement un manager
+
     @DeleteMapping("/{id}")
-    @Operation(summary = "Supprimer un manager",
-            description = "Supprime définitivement un manager créé par cet owner")
-    public ResponseEntity<Void> deleteManager(
+@Operation(summary = "Supprimer un manager",
+           description = "Désassigne toutes ses sociétés puis supprime le compte")
+    public ResponseEntity<Void> delete(
             @AuthenticationPrincipal UserDetails user,
             @PathVariable UUID id) {
-
-        User owner = userRepository.findByEmail(user.getUsername())
-                .orElseThrow(() -> new RuntimeException("Owner non trouvé"));
-
-        User manager = managerRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Manager non trouvé"));
-
-        // Vérification : le manager doit avoir été créé par cet owner
-        if (!owner.getId().equals(manager.getCreatedByUserId())) {
-            return ResponseEntity.status(403).build();
-        }
-
-        managerRepository.deleteById(id);
+        deleteManagerUseCase.execute(user.getUsername(), id);
         return ResponseEntity.noContent().build();
     }
 
-        @PutMapping("/{id}/password")
-        @Operation(summary = "Changer le mot de passe d'un manager")
-        public ResponseEntity<Void> changePassword(
-                @AuthenticationPrincipal UserDetails user,
-                @PathVariable UUID id,
-                @RequestBody ChangePasswordRequestDto dto) {
-
+    @PutMapping("/{id}/password")
+    @Operation(summary = "Changer le mot de passe d'un manager")
+    public ResponseEntity<Void> changePassword(
+            @AuthenticationPrincipal UserDetails user,
+            @PathVariable UUID id,
+            @RequestBody ChangePasswordRequestDto dto) {
         changeManagerPasswordUseCase.execute(
                 new ChangeManagerPasswordUseCase.ChangeManagerPasswordCommand(
                         user.getUsername(), id, dto.password()));
-
         return ResponseEntity.noContent().build();
-        }
+    }
 }
 
