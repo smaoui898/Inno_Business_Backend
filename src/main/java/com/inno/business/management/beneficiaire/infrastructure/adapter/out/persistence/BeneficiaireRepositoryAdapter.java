@@ -18,12 +18,12 @@ import com.inno.business.management.sites.infrastructure.adapter.out.persistence
 public class BeneficiaireRepositoryAdapter implements BeneficiaireRepositoryPort {
 
     private final SpringBeneficiaireRepository beneficiaireRepo;
-    private final SpringSiteRepository         siteRepo;
+    private final SpringSiteRepository siteRepo;
 
     public BeneficiaireRepositoryAdapter(SpringBeneficiaireRepository beneficiaireRepo,
-                                         SpringSiteRepository siteRepo) {
+            SpringSiteRepository siteRepo) {
         this.beneficiaireRepo = beneficiaireRepo;
-        this.siteRepo         = siteRepo;
+        this.siteRepo = siteRepo;
     }
 
     @Override
@@ -44,6 +44,9 @@ public class BeneficiaireRepositoryAdapter implements BeneficiaireRepositoryPort
                 filter.matricule(),
                 filter.typeCourse(),
                 filter.siteId(),
+                filter.statut(),
+                filter.activiteId(),
+                filter.shiftId(),
                 pageable
         );
 
@@ -89,7 +92,9 @@ public class BeneficiaireRepositoryAdapter implements BeneficiaireRepositoryPort
         entity.setStatut(b.getStatut());
         entity.setActiviteId(b.getActiviteId());
         entity.setShiftId(b.getShiftId());
-        if (entity.getCreatedAt() == null) entity.setCreatedAt(b.getCreatedAt());
+        if (entity.getCreatedAt() == null) {
+            entity.setCreatedAt(b.getCreatedAt());
+        }
 
         // 1. Sauvegarde le bénéficiaire pour obtenir son ID généré
         entity.getAdresses().clear();
@@ -103,7 +108,9 @@ public class BeneficiaireRepositoryAdapter implements BeneficiaireRepositoryPort
     }
 
     @Override
-    public void delete(UUID id) { beneficiaireRepo.deleteById(id); }
+    public void delete(UUID id) {
+        beneficiaireRepo.deleteById(id);
+    }
 
     @Override
     public boolean existsByIdAndSocieteId(UUID id, UUID societeId) {
@@ -120,4 +127,18 @@ public class BeneficiaireRepositoryAdapter implements BeneficiaireRepositoryPort
     public long countBySiteId(UUID siteId) {
         return beneficiaireRepo.countBySiteId(siteId);
     }
+
+    //compter les beneficiaires selon les shifts 
+    @Override
+    public long countByShiftId(UUID shiftId) {
+        return beneficiaireRepo.countByShiftId(shiftId);
+    }
+
+    //desaffecte sans supprimer les beneficiaires
+    @Override
+    @org.springframework.transaction.annotation.Transactional
+    public void unassignAllFromShift(UUID shiftId) {
+        beneficiaireRepo.unassignAllFromShift(shiftId);
+    }
+
 }

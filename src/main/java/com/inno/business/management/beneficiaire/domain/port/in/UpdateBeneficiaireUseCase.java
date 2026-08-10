@@ -19,7 +19,9 @@ public interface UpdateBeneficiaireUseCase {
         String       matricule,
         List<Adresse> adresses,
         String       typeCourse,
-        String       statut
+        String       statut,
+        UUID         shiftId ,
+        UUID activiteId
     ) {}
     //execute la commande
     Beneficiaire execute(UpdateBeneficiaireCommand command);

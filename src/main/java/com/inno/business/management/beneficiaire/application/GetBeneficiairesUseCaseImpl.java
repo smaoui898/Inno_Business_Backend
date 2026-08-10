@@ -5,10 +5,11 @@ import java.util.UUID;
 
 import com.inno.business.auth.domain.model.User;
 import com.inno.business.auth.domain.port.out.UserRepositoryPort;
+import com.inno.business.auth.infrastructure.adapter.out.persistence.CompanyJpaEntity;
 import com.inno.business.auth.infrastructure.adapter.out.persistence.SpringCompanyRepository;
 import com.inno.business.management.beneficiaire.domain.port.in.GetBeneficiairesUseCase;
 import com.inno.business.management.beneficiaire.domain.port.out.BeneficiaireRepositoryPort;
-
+import com.inno.business.management.companie.domain.exception.UnauthorizedAccessException;
 public class GetBeneficiairesUseCaseImpl implements GetBeneficiairesUseCase {
 
     private final UserRepositoryPort userRepository;
@@ -23,21 +24,41 @@ public class GetBeneficiairesUseCaseImpl implements GetBeneficiairesUseCase {
         this.companyRepository = companyRepository;
     }
 
-    public PagedResult execute(String ownerEmail, BeneficiaireFilter filter) {
-        User owner = userRepository.findByEmail(ownerEmail)
+   @Override
+    public PagedResult execute(String ownerEmail, BeneficiaireFilter filter,
+                               UUID activeSocieteId) {
+        User user = userRepository.findByEmail(ownerEmail)
                 .orElseThrow(() -> new RuntimeException("Utilisateur non trouvé"));
 
-        // Récupère la première societe du user (le contexte actif)
-        // En production, le societeId actif serait dans le JWT ou passé en paramètre
-        var companies = companyRepository.findAllByUserId(owner.getId());
-        if (companies.isEmpty()) {
-            return new PagedResult(List.of(), 0, 0, 0);
-        }
+        UUID societeId;
 
-        // Utilise la première société (le "basculer" gère le contexte actif)
-        UUID societeId = companies.get(0).getId();
+        if (activeSocieteId != null) {
+            //  Vérification accès à cette société 
+            boolean hasAccess;
+            if ("ROLE_MANAGER".equals(user.getRole())) {
+                hasAccess = companyRepository.findAllByManagerId(user.getId())
+                        .stream()
+                        .anyMatch(c -> c.getId().equals(activeSocieteId));
+            } else {
+                hasAccess = companyRepository.existsByIdAndUserId(
+                        activeSocieteId, user.getId());
+            }
+            if (!hasAccess) throw new UnauthorizedAccessException();
+            societeId = activeSocieteId;
+
+        } else {
+            //  Fallback : première société accessible 
+            List<CompanyJpaEntity> companies =
+                    "ROLE_MANAGER".equals(user.getRole())
+                            ? companyRepository.findAllByManagerId(user.getId())
+                            : companyRepository.findAllByUserId(user.getId());
+
+            if (companies.isEmpty())
+                return new PagedResult(List.of(), 0, 0, 0);
+
+            societeId = companies.get(0).getId();
+        }
 
         return beneficiaireRepository.findAll(societeId, filter);
     }
-
 }

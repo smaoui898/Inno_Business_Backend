@@ -1,6 +1,7 @@
 package com.inno.business.auth.infrastructure.adapter.in.web;
 
 import java.io.IOException;
+import java.util.List;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -16,6 +17,7 @@ import com.inno.business.auth.domain.port.in.RegisterUseCase;
 import com.inno.business.auth.infrastructure.adapter.in.web.dto.AuthResponseDto;
 import com.inno.business.auth.infrastructure.adapter.in.web.dto.LoginRequestDto;
 import com.inno.business.auth.infrastructure.adapter.in.web.dto.RegisterResponseDto;
+import com.inno.business.auth.infrastructure.adapter.in.web.dto.SocieteInfoDto;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -40,7 +42,10 @@ public class AuthController {
         LoginUseCase.LoginResult result = loginUseCase.execute(
                 new LoginUseCase.LoginCommand(request.email(), request.password())
         );
-        return ResponseEntity.ok(new AuthResponseDto(result.token(), result.email(), result.role(), result.prenom(), result.nom()));
+        List<SocieteInfoDto> societes = result.societes().stream()
+            .map(s -> new SocieteInfoDto(s.id(), s.raisonSociale(), s.societeCode()))
+            .toList();
+        return ResponseEntity.ok(new AuthResponseDto(result.token(), result.email(), result.role(), result.prenom(), result.nom(),societes));
     }
     
     @PostMapping(value = "/register", consumes = org.springframework.http.MediaType.MULTIPART_FORM_DATA_VALUE)

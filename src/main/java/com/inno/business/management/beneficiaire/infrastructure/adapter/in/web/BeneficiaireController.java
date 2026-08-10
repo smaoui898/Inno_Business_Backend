@@ -21,6 +21,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.inno.business.management.activite.infrastructure.adapter.out.persistence.SpringActiviteRepository;
 import com.inno.business.management.beneficiaire.domain.model.Adresse;
 import com.inno.business.management.beneficiaire.domain.model.AdresseType;
 import com.inno.business.management.beneficiaire.domain.model.Beneficiaire;
@@ -34,6 +35,7 @@ import com.inno.business.management.beneficiaire.infrastructure.adapter.in.web.d
 import com.inno.business.management.beneficiaire.infrastructure.adapter.in.web.dto.BeneficiaireResponseDto;
 import com.inno.business.management.beneficiaire.infrastructure.adapter.in.web.dto.CreateBeneficiaireRequestDto;
 import com.inno.business.management.beneficiaire.infrastructure.adapter.in.web.dto.PagedBeneficiairesDto;
+import com.inno.business.management.shift.infrastructure.adapter.out.persistence.SpringShiftRepository;
 import com.inno.business.management.sites.infrastructure.adapter.out.persistence.SpringSiteRepository;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -54,6 +56,8 @@ public class BeneficiaireController {
     private final ImportBeneficiairesUseCase importUseCase;
     private final ExportBeneficiairesUseCase exportUseCase;
     private final SpringSiteRepository siteRepo;
+    private final SpringActiviteRepository activiteRepo;
+    private final SpringShiftRepository shiftRepo;
 
     public BeneficiaireController(GetBeneficiairesUseCase getUseCase,
             CreateBeneficiaireUseCase createUseCase,
@@ -61,7 +65,9 @@ public class BeneficiaireController {
             DeleteBeneficiaireUseCase deleteUseCase,
             ImportBeneficiairesUseCase importUseCase,
             ExportBeneficiairesUseCase exportUseCase,
-            SpringSiteRepository siteRepo) {
+            SpringSiteRepository siteRepo,
+            SpringActiviteRepository activiteRepo,
+            SpringShiftRepository shiftRepo) {
         this.getUseCase = getUseCase;
         this.createUseCase = createUseCase;
         this.updateUseCase = updateUseCase;
@@ -69,6 +75,8 @@ public class BeneficiaireController {
         this.importUseCase = importUseCase;
         this.exportUseCase = exportUseCase;
         this.siteRepo = siteRepo;
+        this.activiteRepo = activiteRepo;
+        this.shiftRepo = shiftRepo;
     }
 
     //  GET liste avec filtres et pagination 
@@ -80,13 +88,18 @@ public class BeneficiaireController {
             @RequestParam(required = false) String matricule,
             @RequestParam(required = false) String typeCourse,
             @RequestParam(required = false) UUID siteId,
+            @RequestParam(required = false) String status,
+            @RequestParam(required = false) UUID activiteId,
+            @RequestParam(required = false) UUID shiftId,
+            @RequestParam(required = false) UUID societeId,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
 
         var filter = new GetBeneficiairesUseCase.BeneficiaireFilter(
-                search, matricule, typeCourse, siteId, page, size);
+                search, matricule, typeCourse, siteId, status, activiteId, shiftId, page, size
+        );
 
-        var result = getUseCase.execute(user.getUsername(), filter);
+        var result = getUseCase.execute(user.getUsername(), filter, societeId);
 
         List<BeneficiaireResponseDto> content = result.content()
                 .stream().map(b -> toDto(b)).toList();
@@ -113,7 +126,7 @@ public class BeneficiaireController {
                 new CreateBeneficiaireUseCase.CreateBeneficiaireCommand(
                         user.getUsername(), dto.siteId(),
                         dto.prenom(), dto.nom(), dto.email(), dto.telephone(),
-                        dto.cin(), dto.matricule(), adresses, dto.typeCourse()
+                        dto.cin(), dto.matricule(), adresses, dto.typeCourse(), dto.shiftId(), dto.activiteId()
                 ));
 
         return ResponseEntity.status(201).body(toDto(b));
@@ -138,7 +151,8 @@ public class BeneficiaireController {
                 new UpdateBeneficiaireUseCase.UpdateBeneficiaireCommand(
                         user.getUsername(), id,
                         dto.prenom(), dto.nom(), dto.email(), dto.telephone(),
-                        dto.cin(), dto.matricule(), adresses, dto.typeCourse(), null
+                        dto.cin(), dto.matricule(), adresses, dto.typeCourse(), null,
+                        dto.shiftId(), dto.activiteId()
                 ));
 
         return ResponseEntity.ok(toDto(b));
@@ -204,10 +218,24 @@ public class BeneficiaireController {
                 .body(data);
     }
 
-    //  Mapper 
+    //  Mapper   // lel dto request et response
     private BeneficiaireResponseDto toDto(Beneficiaire b) {
         String siteNom = siteRepo.findById(b.getSiteId())
                 .map(s -> s.getNom()).orElse(null);
+
+        // Activité
+        String activiteNom = null;
+        if (b.getActiviteId() != null) {
+            activiteNom = activiteRepo.findById(b.getActiviteId())
+                    .map(a -> a.getNom()).orElse(null);
+        }
+
+        // Shift
+        String shiftNom = null;
+        if (b.getShiftId() != null) {
+            shiftNom = shiftRepo.findById(b.getShiftId())
+                    .map(s -> s.getNom()).orElse(null);
+        }
 
         List<AdresseDto> adresseDtos = b.getAdresses().stream()
                 .map(a -> new AdresseDto(a.getId(), a.getRue(), a.getVille(),
@@ -218,7 +246,10 @@ public class BeneficiaireController {
                 b.getId(), b.getSiteId(), siteNom,
                 b.getPrenom(), b.getNom(), b.getEmail(), b.getTelephone(),
                 b.getCin(), b.getMatricule(), adresseDtos,
-                b.getTypeCourse().name(), b.getStatut().name(), b.getCreatedAt()
+                b.getTypeCourse().name(), b.getStatut().name(),
+                b.getActiviteId(), activiteNom,
+                b.getShiftId(), shiftNom,
+                b.getCreatedAt()
         );
     }
 }

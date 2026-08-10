@@ -2,6 +2,8 @@ package com.inno.business.auth.infrastructure.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
+import org.springframework.web.client.RestTemplate;
 
 import com.inno.business.auth.application.LoginUseCaseImpl;
 import com.inno.business.auth.application.RegisterUseCaseImpl;
@@ -14,6 +16,15 @@ import com.inno.business.auth.domain.port.out.PasswordVerifierPort;
 import com.inno.business.auth.domain.port.out.TokenGeneratorPort;
 import com.inno.business.auth.domain.port.out.UserRepositoryPort;
 import com.inno.business.auth.infrastructure.adapter.out.persistence.SpringCompanyRepository;
+import com.inno.business.management.activite.application.CreateActiviteUseCaseImpl;
+import com.inno.business.management.activite.application.DeleteActiviteUseCaseImpl;
+import com.inno.business.management.activite.application.GetActivitesUseCaseImpl;
+import com.inno.business.management.activite.application.UpdateActiviteUseCaseImpl;
+import com.inno.business.management.activite.domain.port.in.CreateActiviteUseCase;
+import com.inno.business.management.activite.domain.port.in.DeleteActiviteUseCase;
+import com.inno.business.management.activite.domain.port.in.GetActivitesUseCase;
+import com.inno.business.management.activite.domain.port.in.UpdateActiviteUseCase;
+import com.inno.business.management.activite.domain.port.out.ActiviteRepositoryPort;
 import com.inno.business.management.beneficiaire.application.CreateBeneficiaireUseCaseImpl;
 import com.inno.business.management.beneficiaire.application.DeleteBeneficiaireUseCaseImpl;
 import com.inno.business.management.beneficiaire.application.ExportBeneficiairesUseCaseImpl;
@@ -27,6 +38,7 @@ import com.inno.business.management.beneficiaire.domain.port.in.GetBeneficiaires
 import com.inno.business.management.beneficiaire.domain.port.in.ImportBeneficiairesUseCase;
 import com.inno.business.management.beneficiaire.domain.port.in.UpdateBeneficiaireUseCase;
 import com.inno.business.management.beneficiaire.domain.port.out.BeneficiaireRepositoryPort;
+import com.inno.business.management.beneficiaire.infrastructure.adapter.out.persistence.SpringBeneficiaireRepository;
 import com.inno.business.management.companie.application.AssignManagerUseCaseImpl;
 import com.inno.business.management.companie.application.CreateManagerUseCaseImpl;
 import com.inno.business.management.companie.application.CreateSocieteUseCaseImpl;
@@ -45,6 +57,38 @@ import com.inno.business.management.companie.domain.ports.in.UpdateManagerUseCas
 import com.inno.business.management.companie.domain.ports.in.UpdateSocieteUseCase;
 import com.inno.business.management.companie.domain.ports.out.ManagerRepositoryPort;
 import com.inno.business.management.companie.domain.ports.out.SocieteRepositoryPort;
+import com.inno.business.management.importplanification.application.ImportPlanificationUseCaseImpl;
+import com.inno.business.management.importplanification.domain.port.in.ImportPlanificationUseCase;
+import com.inno.business.management.planification.application.CancelPlanificationUseCaseImpl;
+import com.inno.business.management.planification.application.CreatePlanificationUseCaseImpl;
+import com.inno.business.management.planification.application.GetPlanificationsUseCaseImpl;
+import com.inno.business.management.planification.application.GetShiftsForDateUseCaseImpl;
+import com.inno.business.management.planification.domain.port.in.CancelPlanificationUseCase;
+import com.inno.business.management.planification.domain.port.in.CreatePlanificationUseCase;
+import com.inno.business.management.planification.domain.port.in.GetPlanificationsUseCase;
+import com.inno.business.management.planification.domain.port.in.GetShiftsForDateUseCase;
+import com.inno.business.management.planification.domain.port.out.PlanificationRepositoryPort;
+import com.inno.business.management.reservation.application.CalculateRouteUseCaseImpl;
+import com.inno.business.management.reservation.application.CancelReservationUseCaseImpl;
+import com.inno.business.management.reservation.application.CreateReservationUseCaseImpl;
+import com.inno.business.management.reservation.application.GetReservationsUseCaseImpl;
+import com.inno.business.management.reservation.domain.port.in.CalculateRouteUseCase;
+import com.inno.business.management.reservation.domain.port.in.CancelReservationUseCase;
+import com.inno.business.management.reservation.domain.port.in.CreateReservationUseCase;
+import com.inno.business.management.reservation.domain.port.in.GetReservationsUseCase;
+import com.inno.business.management.reservation.domain.port.out.ReservationRepositoryPort;
+import com.inno.business.management.reservation.infrastructure.adapter.service.OsrmRouteService;
+import com.inno.business.management.shift.application.CreateShiftUseCaseImpl;
+import com.inno.business.management.shift.application.DeleteShiftUseCaseImpl;
+import com.inno.business.management.shift.application.GetShiftsUseCaseImpl;
+import com.inno.business.management.shift.application.UnassignBeneficiairesFromShiftUseCaseImpl;
+import com.inno.business.management.shift.application.UpdateShiftUseCaseImpl;
+import com.inno.business.management.shift.domain.port.in.CreateShiftUseCase;
+import com.inno.business.management.shift.domain.port.in.DeleteShiftUseCase;
+import com.inno.business.management.shift.domain.port.in.GetShiftsUseCase;
+import com.inno.business.management.shift.domain.port.in.UnassignBeneficiairesFromShiftUseCase;
+import com.inno.business.management.shift.domain.port.in.UpdateShiftUseCase;
+import com.inno.business.management.shift.domain.port.out.ShiftRepositoryPort;
 import com.inno.business.management.sites.application.CreateSiteUseCaseImpl;
 import com.inno.business.management.sites.application.DeleteSiteUseCaseImpl;
 import com.inno.business.management.sites.application.GetSitesUseCaseImpl;
@@ -61,8 +105,8 @@ public class BeanConfig {
     @Bean
     public LoginUseCase loginUseCase(UserRepositoryPort userRepository,
             TokenGeneratorPort tokenGenerator,
-            PasswordVerifierPort passwordVerifier) {
-        return new LoginUseCaseImpl(userRepository, tokenGenerator, passwordVerifier);
+            PasswordVerifierPort passwordVerifier, SpringCompanyRepository companyRepository) {
+        return new LoginUseCaseImpl(userRepository, tokenGenerator, passwordVerifier, companyRepository);
     }
 
     @Bean
@@ -193,5 +237,141 @@ public class BeanConfig {
             SpringCompanyRepository c) {
         return new ExportBeneficiairesUseCaseImpl(u, b, c);
     }
+    //shifts 
 
+    @Bean
+    public GetShiftsUseCase getShiftsUseCase(UserRepositoryPort userRepository, ShiftRepositoryPort shiftRepository, BeneficiaireRepositoryPort beneficiaireRepository) {
+        return new GetShiftsUseCaseImpl(userRepository, shiftRepository, beneficiaireRepository);
+    }
+
+    @Bean
+    public CreateShiftUseCase createShiftUseCase(UserRepositoryPort userRepository, ShiftRepositoryPort shiftRepository) {
+        return new CreateShiftUseCaseImpl(userRepository, shiftRepository);
+    }
+
+    @Bean
+    public UpdateShiftUseCase updateShiftUseCase(UserRepositoryPort userRepository, ShiftRepositoryPort shiftRepository) {
+        return new UpdateShiftUseCaseImpl(userRepository, shiftRepository);
+    }
+
+    @Bean
+    public DeleteShiftUseCase deleteShiftUseCase(UserRepositoryPort userRepository, ShiftRepositoryPort shiftRepository, BeneficiaireRepositoryPort beneficiaireRepository) {
+        return new DeleteShiftUseCaseImpl(userRepository, shiftRepository, beneficiaireRepository);
+    }
+
+    @Bean
+    public UnassignBeneficiairesFromShiftUseCase unassignBeneficiairesFromShiftUseCase(UserRepositoryPort userRepository, ShiftRepositoryPort shiftRepository, BeneficiaireRepositoryPort beneficiaireRepository) {
+        return new UnassignBeneficiairesFromShiftUseCaseImpl(userRepository, shiftRepository, beneficiaireRepository);
+    }
+
+    // planification
+    @Bean
+    public GetPlanificationsUseCase getPlanificationsUseCase(
+            UserRepositoryPort userRepository,
+            PlanificationRepositoryPort planifRepository) {
+        return new GetPlanificationsUseCaseImpl(userRepository, planifRepository);
+    }
+
+    @Bean
+    public CreatePlanificationUseCase createPlanificationUseCase(
+            UserRepositoryPort userRepository,
+            PlanificationRepositoryPort planifRepository,
+            SiteRepositoryPort siteRepository,
+            SpringCompanyRepository companyRepository) {
+        return new CreatePlanificationUseCaseImpl(
+                userRepository, planifRepository, siteRepository, companyRepository);
+    }
+
+    @Bean
+    public CancelPlanificationUseCase cancelPlanificationUseCase(
+            UserRepositoryPort userRepository,
+            PlanificationRepositoryPort planifRepository) {
+        return new CancelPlanificationUseCaseImpl(userRepository, planifRepository);
+    }
+
+    @Bean
+    public GetShiftsForDateUseCase getShiftsForDateUseCase(
+            UserRepositoryPort userRepository,
+            ShiftRepositoryPort shiftRepository) {
+        return new GetShiftsForDateUseCaseImpl(userRepository, shiftRepository);
+    }
+
+    // Import Planification
+    @Bean
+    public ImportPlanificationUseCase importPlanificationUseCase(
+            UserRepositoryPort userRepository,
+            PlanificationRepositoryPort planifRepository,
+            SpringBeneficiaireRepository beneficiaireRepo,
+            SpringCompanyRepository companyRepository) {
+        return new ImportPlanificationUseCaseImpl(
+                userRepository, planifRepository, beneficiaireRepo, companyRepository);
+    }
+
+    // reservation  
+    // restTemplate : pour appeler osrm
+    @Bean
+    public RestTemplate restTemplate() {
+        SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
+        factory.setConnectTimeout(5000);
+        factory.setReadTimeout(10000);
+        return new RestTemplate(factory);
+    }
+
+    @Bean
+    public CalculateRouteUseCase calculateRouteUseCase(OsrmRouteService osrmService) {
+        return new CalculateRouteUseCaseImpl(osrmService);
+    }
+
+    @Bean
+    public CreateReservationUseCase createReservationUseCase(
+            UserRepositoryPort userRepository,
+            ReservationRepositoryPort reservationRepository,
+            SpringBeneficiaireRepository beneficiaireRepo,
+            SpringCompanyRepository companyRepository,
+            CalculateRouteUseCase calculateRoute) {
+        return new CreateReservationUseCaseImpl(
+                userRepository, reservationRepository,
+                beneficiaireRepo, companyRepository, calculateRoute);
+    }
+
+    @Bean
+    public GetReservationsUseCase getReservationsUseCase(
+            UserRepositoryPort userRepository,
+            ReservationRepositoryPort reservationRepository) {
+        return new GetReservationsUseCaseImpl(userRepository, reservationRepository);
+    }
+
+    @Bean
+    public CancelReservationUseCase cancelReservationUseCase(
+            UserRepositoryPort userRepository,
+            ReservationRepositoryPort reservationRepository) {
+        return new CancelReservationUseCaseImpl(userRepository, reservationRepository);
+    }
+
+    //activite
+    @Bean
+    public GetActivitesUseCase getActivitesUseCase(UserRepositoryPort userRepository,
+            ActiviteRepositoryPort activiteRepository,
+            SpringCompanyRepository companyRepository) {
+        return new GetActivitesUseCaseImpl(userRepository, activiteRepository, companyRepository);
+    }
+
+    @Bean
+    public CreateActiviteUseCase createActiviteUseCase(UserRepositoryPort userRepository,
+            ActiviteRepositoryPort activiteRepository,
+            SpringCompanyRepository companyRepository) {
+        return new CreateActiviteUseCaseImpl(userRepository, activiteRepository, companyRepository);
+    }
+
+    @Bean
+    public UpdateActiviteUseCase updateActiviteUseCase(UserRepositoryPort userRepository,
+            ActiviteRepositoryPort activiteRepository) {
+        return new UpdateActiviteUseCaseImpl(userRepository, activiteRepository);
+    }
+
+    @Bean
+    public DeleteActiviteUseCase deleteActiviteUseCase(UserRepositoryPort userRepository,
+            ActiviteRepositoryPort activiteRepository) {
+        return new DeleteActiviteUseCaseImpl(userRepository, activiteRepository);
+    }
 }

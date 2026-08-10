@@ -12,18 +12,20 @@ import com.inno.business.management.beneficiaire.domain.port.out.BeneficiaireRep
 import com.inno.business.management.companie.domain.exception.UnauthorizedAccessException;
 
 public class UpdateBeneficiaireUseCaseImpl implements UpdateBeneficiaireUseCase {
-    private final UserRepositoryPort         userRepository;
+
+    private final UserRepositoryPort userRepository;
     private final BeneficiaireRepositoryPort beneficiaireRepository;
-    private final SpringCompanyRepository    companyRepository;
+    private final SpringCompanyRepository companyRepository;
 
     public UpdateBeneficiaireUseCaseImpl(UserRepositoryPort userRepository,
-                                         BeneficiaireRepositoryPort beneficiaireRepository,
-                                         SpringCompanyRepository companyRepository) {
-        this.userRepository         = userRepository;
+            BeneficiaireRepositoryPort beneficiaireRepository,
+            SpringCompanyRepository companyRepository) {
+        this.userRepository = userRepository;
         this.beneficiaireRepository = beneficiaireRepository;
-        this.companyRepository      = companyRepository;
+        this.companyRepository = companyRepository;
     }
-      @Override
+
+    @Override
     public Beneficiaire execute(UpdateBeneficiaireCommand cmd) {
         User owner = userRepository.findByEmail(cmd.ownerEmail())
                 .orElseThrow(() -> new RuntimeException("Utilisateur non trouvé"));
@@ -31,8 +33,9 @@ public class UpdateBeneficiaireUseCaseImpl implements UpdateBeneficiaireUseCase 
         Beneficiaire existing = beneficiaireRepository.findById(cmd.beneficiaireId())
                 .orElseThrow(() -> new BeneficiaireNotFoundException(cmd.beneficiaireId().toString()));
 
-        if (!companyRepository.existsByIdAndUserId(existing.getSocieteId(), owner.getId()))
+        if (!companyRepository.existsByIdAndUserId(existing.getSocieteId(), owner.getId())) {
             throw new UnauthorizedAccessException();
+        }
 
         StatutBeneficiaire statut = cmd.statut() != null
                 ? StatutBeneficiaire.valueOf(cmd.statut().toUpperCase())
@@ -51,14 +54,12 @@ public class UpdateBeneficiaireUseCaseImpl implements UpdateBeneficiaireUseCase 
                 cmd.adresses() != null ? cmd.adresses() : existing.getAdresses(),
                 TypeCourse.fromString(cmd.typeCourse()),
                 statut,
-                existing.getActiviteId(),
-                existing.getShiftId(),
+                cmd.activiteId() != null ? cmd.activiteId() : existing.getActiviteId(),
+                cmd.shiftId() != null ? cmd.shiftId() : existing.getShiftId(),
                 existing.getCreatedAt()
         );
 
         return beneficiaireRepository.save(updated);
     }
-
-
 
 }

@@ -30,7 +30,10 @@ import lombok.Setter;
 
 @Entity
 @Table(name = "beneficiaires")
-@Getter @Setter @NoArgsConstructor @AllArgsConstructor
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
 public class BeneficiaireJpaEntity {
 
     @Id
@@ -75,7 +78,7 @@ public class BeneficiaireJpaEntity {
     private UUID shiftId;
 
     @OneToMany(mappedBy = "beneficiaire", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<AdresseJpaEntity> adresses = new ArrayList<>();
+    private List<AdresseJpaEntity> adresses = new ArrayList<>(); //beneficiare a plusieur adresses
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;

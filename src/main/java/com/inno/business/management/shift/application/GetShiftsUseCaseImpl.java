@@ -1,6 +1,7 @@
 package com.inno.business.management.shift.application;
 
 import java.util.List;
+import java.util.UUID;
 
 import com.inno.business.auth.domain.model.User;
 import com.inno.business.auth.domain.port.out.UserRepositoryPort;
@@ -24,7 +25,12 @@ public class GetShiftsUseCaseImpl implements GetShiftsUseCase {
         owner = userRepository.findByEmail(ownerEmail)
                 .orElseThrow(() -> new RuntimeException("Utilisateur non trouvé"));
 
-        return shiftRepository.findAllByOwnerId(owner.getId())
+        // Manager utilise l'ID de son créateur (ROLE_USER) comme owner
+    UUID ownerId = "ROLE_MANAGER".equals(owner.getRole())
+            ? owner.getCreatedByUserId()
+            : owner.getId();
+
+        return shiftRepository.findAllByOwnerId(ownerId)
                 .stream()
                 .map(shift -> new ShiftWithCount(
                         shift,
