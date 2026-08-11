@@ -5,6 +5,7 @@ import java.util.UUID;
 
 import com.inno.business.auth.domain.model.User;
 import com.inno.business.auth.domain.port.out.UserRepositoryPort;
+import com.inno.business.auth.infrastructure.adapter.out.persistence.CompanyJpaEntity;
 import com.inno.business.auth.infrastructure.adapter.out.persistence.SpringCompanyRepository;
 import com.inno.business.management.beneficiaire.domain.port.in.GetBeneficiairesUseCase;
 import com.inno.business.management.beneficiaire.domain.port.out.BeneficiaireRepositoryPort;
@@ -24,22 +25,30 @@ public class GetBeneficiairesUseCaseImpl implements GetBeneficiairesUseCase {
         this.companyRepository = companyRepository;
     }
 
-    public PagedResult execute(String ownerEmail, BeneficiaireFilter filter) {
-        User owner = userRepository.findByEmail(ownerEmail)
+    @Override
+    public PagedResult execute(String ownerEmail, BeneficiaireFilter filter, UUID activeSocieteId) {
+        User user = userRepository.findByEmail(ownerEmail)
                 .orElseThrow(() -> new RuntimeException("Utilisateur non trouvé"));
 
-        UUID societeId = filter.societeId();
-        if (societeId == null) {
-            // aucune société active fournie → rien à afficher
-            return new PagedResult(List.of(), 0, 0, 0);
+        UUID societeId;
+        if (activeSocieteId != null) {
+            boolean hasAccess;
+            if ("ROLE_MANAGER".equals(user.getRole())) {
+                hasAccess = companyRepository.findAllByManagerId(user.getId())
+                        .stream().anyMatch(c -> c.getId().equals(activeSocieteId));
+            } else {
+                hasAccess = companyRepository.existsByIdAndUserId(activeSocieteId, user.getId());
+            }
+            if (!hasAccess) throw new UnauthorizedAccessException();
+            societeId = activeSocieteId;
+        } else {
+            List<CompanyJpaEntity> companies = "ROLE_MANAGER".equals(user.getRole())
+                    ? companyRepository.findAllByManagerId(user.getId())
+                    : companyRepository.findAllByUserId(user.getId());
+            if (companies.isEmpty()) return new PagedResult(List.of(), 0, 0, 0);
+            societeId = companies.get(0).getId();
         }
-
-        // Accès si owner OU manager assigné (comme Phase X)
-        boolean autorise = companyRepository.existsByIdAndUserId(societeId, owner.getId())
-                        || companyRepository.existsByIdAndManagerId(societeId, owner.getId());
-        if (!autorise) throw new UnauthorizedAccessException();
 
         return beneficiaireRepository.findAll(societeId, filter);
     }
-
 }

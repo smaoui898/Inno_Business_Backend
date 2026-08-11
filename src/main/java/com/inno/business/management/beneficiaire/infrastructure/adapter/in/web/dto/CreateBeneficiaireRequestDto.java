@@ -12,7 +12,9 @@ public record CreateBeneficiaireRequestDto(
         String cin,
         String matricule,
         List<AdresseDto> adresses,
-        String typeCourse
+        String typeCourse,
+        UUID shiftId,
+        UUID activiteId
         ) {
 
 }

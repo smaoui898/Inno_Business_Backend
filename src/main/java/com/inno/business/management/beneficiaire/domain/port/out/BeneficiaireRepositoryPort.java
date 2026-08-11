@@ -28,3 +28,4 @@ public interface BeneficiaireRepositoryPort {
     //désaffecter tous les bénéficiaires d'un shift (shiftId → null)
     void unassignAllFromShift(UUID shiftId);
 }
+

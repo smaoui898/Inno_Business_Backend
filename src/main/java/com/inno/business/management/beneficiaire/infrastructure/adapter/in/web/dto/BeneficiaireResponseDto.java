@@ -17,6 +17,10 @@ public record BeneficiaireResponseDto(
         List<AdresseDto> adresses,
         String typeCourse,
         String statut,
+        UUID          activiteId,  
+        String        activiteNom,  
+        UUID          shiftId,     
+        String        shiftNom,    
         LocalDateTime createdAt
         ) {
 

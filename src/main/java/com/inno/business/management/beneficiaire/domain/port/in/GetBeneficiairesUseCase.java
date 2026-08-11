@@ -14,6 +14,9 @@ public interface GetBeneficiairesUseCase {
         String matricule,
         String typeCourse,
         UUID   siteId,
+        String statut,
+        UUID   activiteId,
+        UUID   shiftId,
         int    page,
         int    size
     ) {}
@@ -26,5 +29,5 @@ public interface GetBeneficiairesUseCase {
         int  currentPage
     ) {}
 //execute le filtre de recherche
-    PagedResult execute(String ownerEmail, BeneficiaireFilter filter);
+    PagedResult execute(String ownerEmail, BeneficiaireFilter filter, UUID activeSocieteId);
 }

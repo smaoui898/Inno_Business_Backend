@@ -3,6 +3,7 @@ package com.inno.business.management.sites.infrastructure.adapter.in.web.dto;
 //ilammed 2 groupe (site + responsable) en un seul appel API
 
 public record CreateSiteRequestDto(
+
         // Infos site
         String nom,
         String adresse,

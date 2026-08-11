@@ -1,5 +1,7 @@
 package com.inno.business.auth.infrastructure.adapter.in.web.dto;
 
+import java.util.List;
+
 import io.swagger.v3.oas.annotations.media.Schema;
 
 @Schema(description = "Reponse apres connexion reussie")
@@ -9,6 +11,8 @@ public record AuthResponseDto(
         String email,
         String role,
         String prenom,
-        String nom
+        String nom,
+        List<SocieteInfoDto> societes
+
         ) {
 }

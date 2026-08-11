@@ -2,6 +2,7 @@ package com.inno.business.auth.infrastructure.adapter.in.web;
 
 import java.io.IOException;
 import java.util.Map;
+import java.util.List;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseCookie;
@@ -29,6 +30,7 @@ import com.inno.business.auth.infrastructure.adapter.in.web.dto.RegisterResponse
 import com.inno.business.auth.infrastructure.adapter.in.web.dto.UserInfoDto;
 import com.inno.business.auth.infrastructure.security.JwtService;
 import com.inno.business.auth.domain.model.User;
+import com.inno.business.auth.infrastructure.adapter.in.web.dto.SocieteInfoDto;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -91,17 +93,23 @@ public class AuthController {
     ) {
         LoginUseCase.LoginResult result = loginUseCase.execute(
                 new LoginUseCase.LoginCommand(request.email(), request.password()));
+
+        List<SocieteInfoDto> societes = result.societes().stream()
+                .map(s -> new SocieteInfoDto(s.id(), s.raisonSociale(), s.societeCode()))
+                .toList();
+
         if (clientType.equals("web")) {
-        // WEB : le token part en cookie httpOnly, le body ne contient PAS le token
-                ResponseCookie cookie = buildAccessCookie(result.token());
-                response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
-                response.addHeader(HttpHeaders.SET_COOKIE, buildRefreshCookie(result.refreshToken()).toString());
-                return ResponseEntity.ok(new UserInfoDto(result.email(), result.role(), result.prenom(), result.nom()));
+            // WEB : token en cookie httpOnly, pas dans le body
+            ResponseCookie cookie = buildAccessCookie(result.token());
+            response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
+            response.addHeader(HttpHeaders.SET_COOKIE, buildRefreshCookie(result.refreshToken()).toString());
+            return ResponseEntity.ok(new UserInfoDto(result.email(), result.role(), result.prenom(), result.nom()));
         }
-        // MOBILE : comportement actuel, token dans le JSON
+        // MOBILE : token + refresh + sociétés dans le JSON
         return ResponseEntity.ok(new AuthResponseDto(
-            result.token(), result.refreshToken(), result.email(), result.role(), result.prenom(), result.nom()));
-}
+                result.token(), result.refreshToken(), result.email(), result.role(),
+                result.prenom(), result.nom(), societes));
+    }
     
     @PostMapping(value = "/register", consumes = org.springframework.http.MediaType.MULTIPART_FORM_DATA_VALUE)
     @Operation(summary = "Creation de compte", description = "Cree un compte utilisateur")

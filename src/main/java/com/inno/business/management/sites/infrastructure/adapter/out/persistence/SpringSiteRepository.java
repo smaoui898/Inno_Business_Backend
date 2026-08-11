@@ -19,4 +19,8 @@ public interface SpringSiteRepository extends JpaRepository<SiteJpaEntity, UUID>
     //ici verifier que le site posséde des beneficiaires et on les compte seulement les béneficiaires previent de la table BeneficiaireJpaEntity
     @Query("SELECT COUNT(b) FROM BeneficiaireJpaEntity b WHERE b.site.id = :siteId")
     long countBeneficiairesBySiteId(@Param("siteId") UUID siteId);
+
+    // Lire l'ID de la société directement depuis le site (sans charger CompanyJpaEntity)
+    @Query("SELECT s.societe.id FROM SiteJpaEntity s WHERE s.id = :siteId")
+    UUID findSocieteIdBySiteId(@Param("siteId") UUID siteId);
 }

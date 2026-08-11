@@ -31,7 +31,7 @@ public class CreateBeneficiaireUseCaseImpl implements CreateBeneficiaireUseCase 
         this.beneficiaireRepository = beneficiaireRepository;
         this.companyRepository      = companyRepository;
     }
-     @Override
+    @Override
     @Transactional
     public Beneficiaire execute(CreateBeneficiaireCommand cmd) {
         User owner = userRepository.findByEmail(cmd.ownerEmail())
@@ -60,7 +60,8 @@ public class CreateBeneficiaireUseCaseImpl implements CreateBeneficiaireUseCase 
                 cmd.adresses(),
                 TypeCourse.fromString(cmd.typeCourse()),
                 StatutBeneficiaire.ACTIF,
-                null, null,
+                cmd.activiteId(),
+                cmd.shiftId(),
                 LocalDateTime.now()
         );
 
