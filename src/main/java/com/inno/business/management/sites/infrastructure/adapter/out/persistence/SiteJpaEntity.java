@@ -53,6 +53,9 @@ public class SiteJpaEntity {
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
+    private Double latitude;
+    private Double longitude;
+
     // Mapping Domain → JPA
     public static SiteJpaEntity fromDomain(Site s, CompanyJpaEntity societeEntity) {
         SiteJpaEntity e = new SiteJpaEntity();
@@ -65,6 +68,8 @@ public class SiteJpaEntity {
         e.email          = s.getEmail();
         e.responsableId  = s.getResponsableId();
         e.createdAt      = s.getCreatedAt();
+        e.latitude  = s.getLatitude();
+        e.longitude = s.getLongitude();
         return e;
     }
 
@@ -72,7 +77,7 @@ public class SiteJpaEntity {
     public Site toDomain() {
         return new Site(
                 id, societe.getId(), nom, adresse, ville, telephone,
-                email, responsableId, createdAt
+                email, latitude, longitude, responsableId, createdAt
         );
     }
 }

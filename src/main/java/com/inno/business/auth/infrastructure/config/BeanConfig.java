@@ -60,6 +60,8 @@ import com.inno.business.management.sites.domain.port.in.DeleteSiteUseCase;
 import com.inno.business.management.sites.domain.port.in.GetSitesUseCase;
 import com.inno.business.management.sites.domain.port.in.UpdateSiteUseCase;
 import com.inno.business.management.sites.domain.port.out.SiteRepositoryPort;
+import com.inno.business.management.sites.application.AssignSiteResponsableUseCaseImpl;
+import com.inno.business.management.sites.domain.port.in.AssignSiteResponsableUseCase;
 
 @Configuration
 public class BeanConfig {
@@ -216,4 +218,9 @@ public class BeanConfig {
         return new ExportBeneficiairesUseCaseImpl(u, b, c);
     }
 
+    @Bean
+    public AssignSiteResponsableUseCase assignSiteResponsableUseCase(UserRepositoryPort u, SiteRepositoryPort s,
+            PasswordEncoderPort p, SpringCompanyRepository c) {
+        return new AssignSiteResponsableUseCaseImpl(u, s, p, c);
+    }
 }

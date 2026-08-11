@@ -6,7 +6,6 @@ import java.util.UUID;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -26,13 +25,14 @@ import com.inno.business.management.sites.infrastructure.adapter.in.web.dto.Crea
 import com.inno.business.management.sites.infrastructure.adapter.in.web.dto.SiteResponseDto;
 import com.inno.business.management.sites.infrastructure.adapter.in.web.dto.UpdateSiteRequestDto;
 import com.inno.business.management.sites.infrastructure.adapter.out.persistence.SpringSiteRepository;
+import com.inno.business.management.sites.infrastructure.adapter.in.web.dto.AssignResponsableRequestDto;
+import com.inno.business.management.sites.domain.port.in.AssignSiteResponsableUseCase;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
 @RestController
-@CrossOrigin(origins = "*")
 @Tag(name = "Sites", description = "Gestion des sites par société")
 @SecurityRequirement(name = "bearerAuth")
 public class SiteController {
@@ -43,19 +43,22 @@ public class SiteController {
     private final DeleteSiteUseCase deleteSiteUseCase;
     private final SpringSiteRepository siteRepo;
     private final SpringUserRepository userRepo;
+    private final AssignSiteResponsableUseCase assignResponsableUseCase;
 
     public SiteController(GetSitesUseCase getSitesUseCase,
             CreateSiteUseCase createSiteUseCase,
             UpdateSiteUseCase updateSiteUseCase,
             DeleteSiteUseCase deleteSiteUseCase,
             SpringSiteRepository siteRepo,
-            SpringUserRepository userRepo) {
+            SpringUserRepository userRepo,
+            AssignSiteResponsableUseCase assignResponsableUseCase) {
         this.getSitesUseCase = getSitesUseCase;
         this.createSiteUseCase = createSiteUseCase;
         this.updateSiteUseCase = updateSiteUseCase;
         this.deleteSiteUseCase = deleteSiteUseCase;
         this.siteRepo = siteRepo;
         this.userRepo = userRepo;
+        this.assignResponsableUseCase = assignResponsableUseCase;
     }
 
     //  GET sites d'une société 
@@ -87,8 +90,10 @@ public class SiteController {
         Site site = createSiteUseCase.execute(new CreateSiteUseCase.CreateSiteCommand(
                 user.getUsername(), societeId,
                 dto.nom(), dto.adresse(), dto.ville(), dto.telephone(), dto.email(),
+                dto.latitude(), dto.longitude(),
                 dto.responsablePrenom(), dto.responsableNom(),
-                dto.responsableTelephone(), dto.responsableEmail(), dto.responsablePassword()
+                dto.responsableTelephone(), dto.responsableEmail(),
+                dto.responsablePassword()
         ));
 
         return ResponseEntity.status(201).body(toDto(site, 0));
@@ -104,7 +109,8 @@ public class SiteController {
 
         Site site = updateSiteUseCase.execute(new UpdateSiteUseCase.UpdateSiteCommand(
                 user.getUsername(), id,
-                dto.nom(), dto.adresse(), dto.ville(), dto.telephone(), dto.email()
+                dto.nom(), dto.adresse(), dto.ville(), dto.telephone(), dto.email(),
+                dto.latitude(), dto.longitude()
         ));
 
         long count = siteRepo.countBeneficiairesBySiteId(id);
@@ -135,10 +141,28 @@ public class SiteController {
         }
         return new SiteResponseDto(
                 s.getId(), s.getNom(), s.getAdresse(), s.getVille(),
-                s.getTelephone(), s.getEmail(),
+                s.getTelephone(), s.getEmail(),s.getLatitude(), s.getLongitude(),
                 s.getResponsableId(), respNom, respEmail, respTel,
                 nombreBeneficiaires, s.getCreatedAt()
         );
+    }
+
+    //  PUT assigner / changer le responsable d'un site 
+    @PutMapping("/api/sites/{id}/responsable")
+    @Operation(summary = "Assigner ou changer le responsable d'un site")
+    public ResponseEntity<SiteResponseDto> assignResponsable(
+            @AuthenticationPrincipal UserDetails user,
+            @PathVariable UUID id,
+            @RequestBody AssignResponsableRequestDto dto) {
+
+        Site site = assignResponsableUseCase.execute(
+                new AssignSiteResponsableUseCase.AssignResponsableCommand(
+                        user.getUsername(), id,
+                        dto.prenom(), dto.nom(), dto.telephone(), dto.email(), dto.password()
+                ));
+
+        long count = siteRepo.countBeneficiairesBySiteId(id);
+        return ResponseEntity.ok(toDto(site, count));
     }
 
 }

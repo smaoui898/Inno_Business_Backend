@@ -30,8 +30,9 @@ public class UpdateSiteUseCaseImpl implements UpdateSiteUseCase{
                 .orElseThrow(() -> new SiteNotFoundException(cmd.siteId().toString()));
 
         // Vérifie que la société du site appartient à cet owner
-        if (!companyRepository.existsByIdAndUserId(existing.getSocieteId(), owner.getId()))
-            throw new UnauthorizedAccessException();
+        boolean autorise = companyRepository.existsByIdAndUserId(existing.getSocieteId(), owner.getId())
+                        || companyRepository.existsByIdAndManagerId(existing.getSocieteId(), owner.getId());
+        if (!autorise) throw new UnauthorizedAccessException();
 
         Site updated = new Site(
                 existing.getId(),
@@ -41,6 +42,8 @@ public class UpdateSiteUseCaseImpl implements UpdateSiteUseCase{
                 cmd.ville() != null ? cmd.ville() : existing.getVille(),
                 cmd.telephone() != null ? cmd.telephone() : existing.getTelephone(),
                 cmd.email() != null ? cmd.email() : existing.getEmail(),
+                cmd.latitude()  != null ? cmd.latitude()  : existing.getLatitude(),
+                cmd.longitude() != null ? cmd.longitude() : existing.getLongitude(),
                 existing.getResponsableId(),
                 existing.getCreatedAt()
         );

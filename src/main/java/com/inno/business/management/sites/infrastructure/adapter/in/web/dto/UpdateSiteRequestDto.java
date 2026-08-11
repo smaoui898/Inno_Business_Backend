@@ -5,5 +5,7 @@ public record UpdateSiteRequestDto(
         String adresse,
         String ville,
         String telephone,
-        String email
+        String email,
+        Double latitude,
+        Double longitude
 ) {}

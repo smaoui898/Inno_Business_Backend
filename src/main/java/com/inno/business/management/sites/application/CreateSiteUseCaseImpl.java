@@ -35,8 +35,9 @@ public class CreateSiteUseCaseImpl implements CreateSiteUseCase {
         User owner = userRepository.findByEmail(cmd.ownerEmail())
                 .orElseThrow(() -> new RuntimeException("Utilisateur non trouvé"));
 
-        if (!companyRepository.existsByIdAndUserId(cmd.societeId(), owner.getId()))
-            throw new UnauthorizedAccessException();
+        boolean autorise = companyRepository.existsByIdAndUserId(cmd.societeId(), owner.getId())
+                        || companyRepository.existsByIdAndManagerId(cmd.societeId(), owner.getId());
+        if (!autorise) throw new UnauthorizedAccessException();
 
         // Création du responsable si les infos sont fournies
         UUID responsableId = null;
@@ -68,6 +69,8 @@ public class CreateSiteUseCaseImpl implements CreateSiteUseCase {
                 cmd.ville(),
                 cmd.telephone(),
                 cmd.email(),
+                cmd.latitude(), 
+                cmd.longitude(),
                 responsableId,
                 LocalDateTime.now()
         );

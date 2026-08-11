@@ -9,6 +9,8 @@ public record CreateSiteRequestDto(
         String ville,
         String telephone,
         String email,
+        Double latitude,
+        Double longitude,
         // Responsable (optionnel)
         String responsablePrenom,
         String responsableNom,

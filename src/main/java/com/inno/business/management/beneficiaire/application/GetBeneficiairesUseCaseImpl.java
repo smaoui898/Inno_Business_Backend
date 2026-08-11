@@ -8,6 +8,7 @@ import com.inno.business.auth.domain.port.out.UserRepositoryPort;
 import com.inno.business.auth.infrastructure.adapter.out.persistence.SpringCompanyRepository;
 import com.inno.business.management.beneficiaire.domain.port.in.GetBeneficiairesUseCase;
 import com.inno.business.management.beneficiaire.domain.port.out.BeneficiaireRepositoryPort;
+import com.inno.business.management.companie.domain.exception.UnauthorizedAccessException;
 
 public class GetBeneficiairesUseCaseImpl implements GetBeneficiairesUseCase {
 
@@ -27,15 +28,16 @@ public class GetBeneficiairesUseCaseImpl implements GetBeneficiairesUseCase {
         User owner = userRepository.findByEmail(ownerEmail)
                 .orElseThrow(() -> new RuntimeException("Utilisateur non trouvé"));
 
-        // Récupère la première societe du user (le contexte actif)
-        // En production, le societeId actif serait dans le JWT ou passé en paramètre
-        var companies = companyRepository.findAllByUserId(owner.getId());
-        if (companies.isEmpty()) {
+        UUID societeId = filter.societeId();
+        if (societeId == null) {
+            // aucune société active fournie → rien à afficher
             return new PagedResult(List.of(), 0, 0, 0);
         }
 
-        // Utilise la première société (le "basculer" gère le contexte actif)
-        UUID societeId = companies.get(0).getId();
+        // Accès si owner OU manager assigné (comme Phase X)
+        boolean autorise = companyRepository.existsByIdAndUserId(societeId, owner.getId())
+                        || companyRepository.existsByIdAndManagerId(societeId, owner.getId());
+        if (!autorise) throw new UnauthorizedAccessException();
 
         return beneficiaireRepository.findAll(societeId, filter);
     }

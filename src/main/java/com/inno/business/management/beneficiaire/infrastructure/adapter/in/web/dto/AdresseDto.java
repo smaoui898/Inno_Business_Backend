@@ -6,8 +6,8 @@ public record AdresseDto(
         UUID id,
         String rue,
         String ville,
-        String type, // HOME, WORK, OTHER
+        Double latitude,
+        Double longitude,
+        String type,
         boolean isDefault
-        ) {
-
-}
+) {}

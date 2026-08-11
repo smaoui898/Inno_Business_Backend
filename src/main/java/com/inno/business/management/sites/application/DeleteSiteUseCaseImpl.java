@@ -31,8 +31,9 @@ public class DeleteSiteUseCaseImpl implements DeleteSiteUseCase {
         Site site = siteRepository.findById(siteId)
                 .orElseThrow(() -> new SiteNotFoundException(siteId.toString()));
 
-        if (!companyRepository.existsByIdAndUserId(site.getSocieteId(), owner.getId()))
-                throw new UnauthorizedAccessException();
+        boolean autorise = companyRepository.existsByIdAndUserId(site.getSocieteId(), owner.getId())
+                        || companyRepository.existsByIdAndManagerId(site.getSocieteId(), owner.getId());
+        if (!autorise) throw new UnauthorizedAccessException();
 
         siteRepository.delete(siteId);
     }

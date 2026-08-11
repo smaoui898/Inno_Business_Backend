@@ -45,6 +45,9 @@ public class AdresseJpaEntity {
     @Column(name = "is_default", nullable = false)
     private boolean isDefault = false;
 
+    private Double latitude;
+    private Double longitude;
+
     public static AdresseJpaEntity fromDomain(Adresse a, BeneficiaireJpaEntity beneficiaireEntity) {
         AdresseJpaEntity e = new AdresseJpaEntity();
         // ID non défini → @GeneratedValue génère l'UUID via persist()
@@ -52,12 +55,14 @@ public class AdresseJpaEntity {
         e.beneficiaire = beneficiaireEntity;
         e.rue          = a.getRue();
         e.ville        = a.getVille();
+        e.latitude  = a.getLatitude();
+        e.longitude = a.getLongitude();
         e.type         = a.getType();
         e.isDefault    = a.isDefault();
         return e;
     }
 
     public Adresse toDomain() {
-        return new Adresse(id, rue, ville, type, isDefault);
+        return new Adresse(id, rue, ville, latitude, longitude, type, isDefault);
     }
 }

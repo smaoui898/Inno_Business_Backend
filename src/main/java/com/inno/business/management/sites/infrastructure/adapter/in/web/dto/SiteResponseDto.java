@@ -10,6 +10,8 @@ public record SiteResponseDto(
         String        ville,
         String        telephone,
         String        email,
+        Double        latitude,
+        Double        longitude,
         UUID          responsableId,
         String        responsableNom,
         String        responsableEmail,

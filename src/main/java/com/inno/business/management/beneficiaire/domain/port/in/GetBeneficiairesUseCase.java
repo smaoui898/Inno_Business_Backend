@@ -9,6 +9,7 @@ public interface GetBeneficiairesUseCase {
 
     //filtre pour chercher les beneficiaires
     record BeneficiaireFilter(
+        UUID   societeId,
         String searchTerm,
         String matricule,
         String typeCourse,

@@ -32,8 +32,9 @@ public class GetSitesUseCaseImpl implements GetSitesUseCase {
                 .orElseThrow(() -> new RuntimeException("Utilisateur non trouvé"));
 
         // Vérifie que la société appartient au user
-        if (!companyRepository.existsByIdAndUserId(societeId, owner.getId()))
-            throw new UnauthorizedAccessException();
+        boolean autorise = companyRepository.existsByIdAndUserId(societeId, owner.getId())
+                        || companyRepository.existsByIdAndManagerId(societeId, owner.getId());
+        if (!autorise) throw new UnauthorizedAccessException();
         //trouver tous les sites de la societe
         return siteRepository.findAllBySocieteId(societeId);
     }

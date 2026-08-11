@@ -13,7 +13,9 @@ public interface UpdateSiteUseCase {
             String adresse,
             String ville,
             String telephone,
-            String email
+            String email,
+            Double latitude,
+            Double longitude
             ) {
 
     }

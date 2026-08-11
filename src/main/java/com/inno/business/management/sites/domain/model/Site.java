@@ -14,10 +14,14 @@ public class Site {
     private final String email;
     private UUID responsableId; // nullable, mutable
     private final LocalDateTime createdAt;
+    private final Double latitude;   // GPS — nullable
+    private final Double longitude;  // GPS — nullable
 
     public Site(UUID id, UUID societeId, String nom, String adresse,
             String ville, String telephone, String email,
-            UUID responsableId, LocalDateTime createdAt) {
+            Double latitude, Double longitude,
+            UUID responsableId, LocalDateTime createdAt
+            ) {
         if (societeId == null) {
             throw new IllegalArgumentException("societeId obligatoire");
         }
@@ -40,7 +44,8 @@ public class Site {
         this.email = email;
         this.responsableId = responsableId;
         this.createdAt = createdAt;
-
+        this.latitude = latitude;
+        this.longitude = longitude;
     }
 
     public void assignResponsable(UUID responsableId) {
@@ -82,4 +87,7 @@ public class Site {
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
+
+    public Double getLatitude()  { return latitude; }
+    public Double getLongitude() { return longitude; }
 }

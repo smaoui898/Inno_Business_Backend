@@ -16,6 +16,8 @@ public interface CreateSiteUseCase {
         String ville,
         String telephone,
         String email,
+        Double latitude,
+        Double longitude,
         // Responsable (optionnel — tous peuvent être null)
         String responsablePrenom,
         String responsableNom,

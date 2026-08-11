@@ -9,7 +9,6 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -42,7 +41,6 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 
 @RestController
 @RequestMapping("/api/beneficiaires")
-@CrossOrigin(origins = "*")
 @Tag(name = "Bénéficiaires", description = "Gestion des bénéficiaires avec import/export Excel")
 @SecurityRequirement(name = "bearerAuth")
 public class BeneficiaireController {
@@ -76,6 +74,7 @@ public class BeneficiaireController {
     @Operation(summary = "Liste des bénéficiaires", description = "Filtres: search, matricule, typeCourse, siteId")
     public ResponseEntity<PagedBeneficiairesDto> getAll(
             @AuthenticationPrincipal UserDetails user,
+            @RequestParam(required = false) UUID societeId,
             @RequestParam(required = false) String search,
             @RequestParam(required = false) String matricule,
             @RequestParam(required = false) String typeCourse,
@@ -84,7 +83,7 @@ public class BeneficiaireController {
             @RequestParam(defaultValue = "10") int size) {
 
         var filter = new GetBeneficiairesUseCase.BeneficiaireFilter(
-                search, matricule, typeCourse, siteId, page, size);
+                societeId, search, matricule, typeCourse, siteId, page, size);
 
         var result = getUseCase.execute(user.getUsername(), filter);
 
@@ -104,7 +103,7 @@ public class BeneficiaireController {
 
         List<Adresse> adresses = dto.adresses() != null
                 ? dto.adresses().stream().map(a -> new Adresse(
-                a.id(), a.rue(), a.ville(),
+                a.id(), a.rue(), a.ville(), a.latitude(), a.longitude(),
                 AdresseType.valueOf(a.type() != null ? a.type().toUpperCase() : "HOME"),
                 a.isDefault())).toList()
                 : List.of();
@@ -129,7 +128,7 @@ public class BeneficiaireController {
 
         List<Adresse> adresses = dto.adresses() != null
                 ? dto.adresses().stream().map(a -> new Adresse(
-                a.id(), a.rue(), a.ville(),
+                a.id(), a.rue(), a.ville(), a.latitude(), a.longitude(),
                 AdresseType.valueOf(a.type() != null ? a.type().toUpperCase() : "HOME"),
                 a.isDefault())).toList()
                 : null;
@@ -211,6 +210,7 @@ public class BeneficiaireController {
 
         List<AdresseDto> adresseDtos = b.getAdresses().stream()
                 .map(a -> new AdresseDto(a.getId(), a.getRue(), a.getVille(),
+                a.getLatitude(), a.getLongitude(),
                 a.getType().name(), a.isDefault()))
                 .toList();
 

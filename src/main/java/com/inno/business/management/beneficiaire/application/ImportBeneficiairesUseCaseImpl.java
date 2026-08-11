@@ -86,7 +86,7 @@ public class ImportBeneficiairesUseCaseImpl implements ImportBeneficiairesUseCas
                     catch (Exception ignored) {}
 
                     List<Adresse> adresses = List.of(
-                            new Adresse(UUID.randomUUID(), rue, ville, adresseType, true)
+                            new Adresse(UUID.randomUUID(), rue, ville, null, null, adresseType, true)
                     );
 
                     Beneficiaire ben = new Beneficiaire(

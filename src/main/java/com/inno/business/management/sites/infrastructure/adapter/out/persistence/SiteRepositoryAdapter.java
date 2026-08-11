@@ -56,6 +56,8 @@ public class SiteRepositoryAdapter implements SiteRepositoryPort {
         entity.setTelephone(site.getTelephone());
         entity.setEmail(site.getEmail());
         entity.setResponsableId(site.getResponsableId());
+        entity.setLatitude(site.getLatitude());
+        entity.setLongitude(site.getLongitude());
         if (entity.getCreatedAt() == null) entity.setCreatedAt(site.getCreatedAt());
 
         return siteRepo.save(entity).toDomain();
