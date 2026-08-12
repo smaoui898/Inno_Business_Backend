@@ -14,7 +14,6 @@ import com.inno.business.management.activite.domain.exception.ActiviteNotFoundEx
 import com.inno.business.management.beneficiaire.domain.exception.BeneficiaireNotFoundException;
 import com.inno.business.management.companie.domain.exception.SocieteNotFoundException;
 import com.inno.business.management.companie.domain.exception.UnauthorizedAccessException;
-import com.inno.business.management.planification.domain.exception.PlanificationNotFoundException;
 import com.inno.business.management.reservation.domain.exception.ReservationNotFoundException;
 import com.inno.business.management.shift.domain.exception.ShiftNotFoundException;
 import com.inno.business.management.sites.domain.exception.SiteNotFoundException;
@@ -73,11 +72,6 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(ShiftNotFoundException.class)
     public ResponseEntity<Map<String, String>> handleShiftNotFound(ShiftNotFoundException e) {
-        return error(HttpStatus.NOT_FOUND, e.getMessage());
-    }
-
-    @ExceptionHandler(PlanificationNotFoundException.class)
-    public ResponseEntity<Map<String, String>> handlePlanificationNotFound(PlanificationNotFoundException e) {
         return error(HttpStatus.NOT_FOUND, e.getMessage());
     }
 

@@ -63,6 +63,7 @@ import com.inno.business.management.companie.domain.ports.in.UpdateManagerUseCas
 import com.inno.business.management.companie.domain.ports.in.UpdateSocieteUseCase;
 import com.inno.business.management.companie.domain.ports.out.ManagerRepositoryPort;
 import com.inno.business.management.companie.domain.ports.out.SocieteRepositoryPort;
+/* --- DÉSACTIVÉ (classes absentes sur dev) ---
 import com.inno.business.management.importplanification.application.ImportPlanificationUseCaseImpl;
 import com.inno.business.management.importplanification.domain.port.in.ImportPlanificationUseCase;
 import com.inno.business.management.planification.application.CancelPlanificationUseCaseImpl;
@@ -74,6 +75,7 @@ import com.inno.business.management.planification.domain.port.in.CreatePlanifica
 import com.inno.business.management.planification.domain.port.in.GetPlanificationsUseCase;
 import com.inno.business.management.planification.domain.port.in.GetShiftsForDateUseCase;
 import com.inno.business.management.planification.domain.port.out.PlanificationRepositoryPort;
+--- FIN DÉSACTIVÉ --- */
 import com.inno.business.management.reservation.application.CalculateRouteUseCaseImpl;
 import com.inno.business.management.reservation.application.CancelReservationUseCaseImpl;
 import com.inno.business.management.reservation.application.CreateReservationUseCaseImpl;
@@ -269,6 +271,7 @@ public class BeanConfig {
         return new AssignSiteResponsableUseCaseImpl(u, s, p, c);
     }
 
+    /* --- DÉSACTIVÉ : shift (pas d'adapter) + planification + importplanification (absents sur dev) — réactiver après le fix d'Ahmed ---
     public GetShiftsUseCase getShiftsUseCase(UserRepositoryPort userRepository, ShiftRepositoryPort shiftRepository, BeneficiaireRepositoryPort beneficiaireRepository) {
         return new GetShiftsUseCaseImpl(userRepository, shiftRepository, beneficiaireRepository);
     }
@@ -330,6 +333,7 @@ public class BeanConfig {
         return new ImportPlanificationUseCaseImpl(
                 userRepository, planifRepository, beneficiaireRepo, companyRepository);
     }
+    --- FIN DÉSACTIVÉ --- */
 
     // reservation  
     // restTemplate : pour appeler osrm

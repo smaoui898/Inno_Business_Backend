@@ -19,7 +19,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
-
 import com.inno.business.management.activite.infrastructure.adapter.out.persistence.SpringActiviteRepository;
 import com.inno.business.management.beneficiaire.domain.model.Adresse;
 import com.inno.business.management.beneficiaire.domain.model.AdresseType;
@@ -34,8 +33,8 @@ import com.inno.business.management.beneficiaire.infrastructure.adapter.in.web.d
 import com.inno.business.management.beneficiaire.infrastructure.adapter.in.web.dto.BeneficiaireResponseDto;
 import com.inno.business.management.beneficiaire.infrastructure.adapter.in.web.dto.CreateBeneficiaireRequestDto;
 import com.inno.business.management.beneficiaire.infrastructure.adapter.in.web.dto.PagedBeneficiairesDto;
-import com.inno.business.management.shift.infrastructure.adapter.out.persistence.SpringShiftRepository;
 import com.inno.business.management.sites.infrastructure.adapter.out.persistence.SpringSiteRepository;
+import com.inno.business.management.shift.infrastructure.adapter.out.persistence.SpringShiftRepository;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;

@@ -39,7 +39,6 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 
 @RestController
 @RequestMapping("/api/reservations")
-@CrossOrigin(origins = "*")
 @Tag(name = "Réservations", description = "Réserver un trajet et voir les résultats")
 @SecurityRequirement(name = "bearerAuth")
 public class ReservationController {
