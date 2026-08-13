@@ -26,9 +26,9 @@ public class GetShiftsUseCaseImpl implements GetShiftsUseCase {
                 .orElseThrow(() -> new RuntimeException("Utilisateur non trouvé"));
 
         // Manager utilise l'ID de son créateur (ROLE_USER) comme owner
-    UUID ownerId = "ROLE_MANAGER".equals(owner.getRole())
-            ? owner.getCreatedByUserId()
-            : owner.getId();
+        UUID ownerId = "ROLE_MANAGER".equals(owner.getRole())
+                ? owner.getCreatedByUserId()
+                : owner.getId();
 
         return shiftRepository.findAllByOwnerId(ownerId)
                 .stream()

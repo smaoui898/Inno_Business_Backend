@@ -10,6 +10,8 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import com.inno.business.auth.domain.exception.InvalidCredentialsException;
 import com.inno.business.auth.domain.exception.PasswordMismatchException;
 import com.inno.business.auth.domain.exception.UserAlreadyExistsException;
+import com.inno.business.management.planification.domain.exception.PlanificationNotFoundException;
+
 import com.inno.business.management.activite.domain.exception.ActiviteNotFoundException;
 import com.inno.business.management.beneficiaire.domain.exception.BeneficiaireNotFoundException;
 import com.inno.business.management.companie.domain.exception.SocieteNotFoundException;
@@ -80,9 +82,14 @@ public class GlobalExceptionHandler {
         return error(HttpStatus.NOT_FOUND, e.getMessage());
 
     }
-    @ExceptionHandler(ActiviteNotFoundException.class)
-public ResponseEntity<Map<String, String>> handleActiviteNotFound(ActiviteNotFoundException e) {
-    return error(HttpStatus.NOT_FOUND, e.getMessage());
-}
 
+    @ExceptionHandler(ActiviteNotFoundException.class)
+    public ResponseEntity<Map<String, String>> handleActiviteNotFound(ActiviteNotFoundException e) {
+        return error(HttpStatus.NOT_FOUND, e.getMessage());
+    }
+
+    @ExceptionHandler(PlanificationNotFoundException.class)
+    public ResponseEntity<Map<String, String>> handlePlanificationNotFound(PlanificationNotFoundException e) {
+        return error(HttpStatus.NOT_FOUND, e.getMessage());
+    }
 }

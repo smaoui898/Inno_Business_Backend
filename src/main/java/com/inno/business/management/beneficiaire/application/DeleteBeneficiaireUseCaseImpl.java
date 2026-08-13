@@ -30,9 +30,9 @@ public class DeleteBeneficiaireUseCaseImpl implements DeleteBeneficiaireUseCase 
 
         var ben = beneficiaireRepository.findById(beneficiaireId)
                 .orElseThrow(() -> new BeneficiaireNotFoundException(beneficiaireId.toString()));
-
-        if (!companyRepository.existsByIdAndUserId(ben.getSocieteId(), owner.getId()))
-            throw new UnauthorizedAccessException();
+        boolean autorise = companyRepository.existsByIdAndUserId(ben.getSocieteId(), owner.getId())
+                        || companyRepository.existsByIdAndManagerId(ben.getSocieteId(), owner.getId());
+        if (!autorise) throw new UnauthorizedAccessException();
 
         beneficiaireRepository.delete(beneficiaireId);
     }

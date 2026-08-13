@@ -26,9 +26,12 @@ public class CancelReservationUseCaseImpl implements CancelReservationUseCase {
         User owner = userRepository.findByEmail(ownerEmail)
                 .orElseThrow(() -> new RuntimeException("Utilisateur non trouvé"));
 
-        if (!reservationRepository.existsByIdAndOwnerId(reservationId, owner.getId()))
-            throw new UnauthorizedAccessException();
+        UUID ownerId = "ROLE_MANAGER".equals(owner.getRole())
+                ? owner.getCreatedByUserId()
+                : owner.getId();
 
+        if (!reservationRepository.existsByIdAndOwnerId(reservationId, ownerId))
+            throw new UnauthorizedAccessException();
         var reservation = reservationRepository.findById(reservationId)
                 .orElseThrow(() -> new ReservationNotFoundException(reservationId.toString()));
 

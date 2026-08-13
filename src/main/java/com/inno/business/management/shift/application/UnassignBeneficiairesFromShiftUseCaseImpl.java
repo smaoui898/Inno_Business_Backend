@@ -23,11 +23,14 @@ public class UnassignBeneficiairesFromShiftUseCaseImpl implements UnassignBenefi
     }
 
     @Override
-    public UnassignedResult execute(String ownerEmail, UUID shiftId) {
+    public UnassignResult execute(String ownerEmail, UUID shiftId) {
         User owner = userRepository.findByEmail(ownerEmail)
                 .orElseThrow(() -> new RuntimeException("Utilisateur non trouvé"));
-
-        if (!shiftRepository.existsByIdAndOwnerId(shiftId, owner.getId()))
+        UUID ownerId = "ROLE_MANAGER".equals(owner.getRole())
+                ? owner.getCreatedByUserId()
+                : owner.getId();
+                
+        if (!shiftRepository.existsByIdAndOwnerId(shiftId, ownerId))
             throw new UnauthorizedAccessException();
 
         shiftRepository.findById(shiftId)
@@ -38,7 +41,7 @@ public class UnassignBeneficiairesFromShiftUseCaseImpl implements UnassignBenefi
         // ye7seb nombre beneficiaire a désaffecter
         beneficiaireRepository.unassignAllFromShift(shiftId);
         // yeraj3 number beneficiaire a désaffecter
-        return new UnassignedResult(count);
+        return new UnassignResult(count);
     }
 
 }

@@ -51,9 +51,9 @@ public class ImportBeneficiairesUseCaseImpl implements ImportBeneficiairesUseCas
         var site = siteRepository.findById(cmd.siteId())
                 .orElseThrow(() -> new SiteNotFoundException(cmd.siteId().toString()));
 
-        if (!companyRepository.existsByIdAndUserId(site.getSocieteId(), owner.getId())) {
-            throw new UnauthorizedAccessException();
-        }
+        boolean autorise = companyRepository.existsByIdAndUserId(site.getSocieteId(), owner.getId())
+                        || companyRepository.existsByIdAndManagerId(site.getSocieteId(), owner.getId());
+        if (!autorise) throw new UnauthorizedAccessException();
 
         int imported = 0;
         int skipped = 0;

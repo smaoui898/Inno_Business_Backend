@@ -26,14 +26,10 @@ public class CreateActiviteUseCaseImpl implements CreateActiviteUseCase {
     public Activite execute(CreateActiviteCommand cmd) {
         User user = userRepository.findByEmail(cmd.ownerEmail())
                 .orElseThrow(() -> new RuntimeException("Utilisateur non trouvé"));
-
-        if (!companyRepository.existsByIdAndUserId(cmd.societeId(), user.getId())) {
-            try {
-                throw new UnauthorizedAccessException();
-            } catch (UnauthorizedAccessException e) {
-                throw e;
-            }
-        }
+        // Accès : owner OU manager assigné à la société
+        boolean autorise = companyRepository.existsByIdAndUserId(cmd.societeId(), user.getId())
+                        || companyRepository.existsByIdAndManagerId(cmd.societeId(), user.getId());
+        if (!autorise) throw new UnauthorizedAccessException();
 
         return activiteRepository.save(new Activite(
                 null,

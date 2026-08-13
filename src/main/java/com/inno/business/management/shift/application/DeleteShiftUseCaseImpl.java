@@ -26,8 +26,11 @@ public class DeleteShiftUseCaseImpl implements DeleteShiftUseCase {
     public void execute(String ownerEmail, UUID shiftId) {
         User owner = userRepository.findByEmail(ownerEmail)
                 .orElseThrow(() -> new RuntimeException("Utilisateur non trouvé"));
-
-        if (!shiftRepository.existsByIdAndOwnerId(shiftId, owner.getId()))
+        UUID ownerId = "ROLE_MANAGER".equals(owner.getRole())
+                ? owner.getCreatedByUserId()
+                : owner.getId();
+                
+        if (!shiftRepository.existsByIdAndOwnerId(shiftId, ownerId))
             throw new UnauthorizedAccessException();
 
         shiftRepository.findById(shiftId)

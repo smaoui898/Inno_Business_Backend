@@ -32,7 +32,6 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 
 @RestController
 @RequestMapping("/api/activites")
-@CrossOrigin(origins = "*")
 @Tag(name = "Activités", description = "Gestion des activités par société")
 @SecurityRequirement(name = "bearerAuth")
 public class ActiviteController {

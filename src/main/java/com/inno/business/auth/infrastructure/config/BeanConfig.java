@@ -63,6 +63,17 @@ import com.inno.business.management.companie.domain.ports.in.UpdateManagerUseCas
 import com.inno.business.management.companie.domain.ports.in.UpdateSocieteUseCase;
 import com.inno.business.management.companie.domain.ports.out.ManagerRepositoryPort;
 import com.inno.business.management.companie.domain.ports.out.SocieteRepositoryPort;
+import com.inno.business.management.importplanification.application.ImportPlanificationUseCaseImpl;
+import com.inno.business.management.importplanification.domain.port.in.ImportPlanificationUseCase;
+import com.inno.business.management.planification.application.CancelPlanificationUseCaseImpl;
+import com.inno.business.management.planification.application.CreatePlanificationUseCaseImpl;
+import com.inno.business.management.planification.application.GetPlanificationsUseCaseImpl;
+import com.inno.business.management.planification.application.GetShiftsForDateUseCaseImpl;
+import com.inno.business.management.planification.domain.port.in.CancelPlanificationUseCase;
+import com.inno.business.management.planification.domain.port.in.CreatePlanificationUseCase;
+import com.inno.business.management.planification.domain.port.in.GetPlanificationsUseCase;
+import com.inno.business.management.planification.domain.port.in.GetShiftsForDateUseCase;
+import com.inno.business.management.planification.domain.port.out.PlanificationRepositoryPort;
 /* --- DÉSACTIVÉ (classes absentes sur dev) ---
 import com.inno.business.management.importplanification.application.ImportPlanificationUseCaseImpl;
 import com.inno.business.management.importplanification.domain.port.in.ImportPlanificationUseCase;
@@ -271,9 +282,14 @@ public class BeanConfig {
         return new AssignSiteResponsableUseCaseImpl(u, s, p, c);
     }
 
-    /* --- DÉSACTIVÉ : shift (pas d'adapter) + planification + importplanification (absents sur dev) — réactiver après le fix d'Ahmed ---
+    @Bean
     public GetShiftsUseCase getShiftsUseCase(UserRepositoryPort userRepository, ShiftRepositoryPort shiftRepository, BeneficiaireRepositoryPort beneficiaireRepository) {
         return new GetShiftsUseCaseImpl(userRepository, shiftRepository, beneficiaireRepository);
+    }
+
+    @Bean
+    public CreateShiftUseCase createShiftUseCase(UserRepositoryPort userRepository, ShiftRepositoryPort shiftRepository) {
+        return new CreateShiftUseCaseImpl(userRepository, shiftRepository);
     }
 
     @Bean
@@ -333,7 +349,6 @@ public class BeanConfig {
         return new ImportPlanificationUseCaseImpl(
                 userRepository, planifRepository, beneficiaireRepo, companyRepository);
     }
-    --- FIN DÉSACTIVÉ --- */
 
     // reservation  
     // restTemplate : pour appeler osrm
@@ -393,13 +408,15 @@ public class BeanConfig {
 
     @Bean
     public UpdateActiviteUseCase updateActiviteUseCase(UserRepositoryPort userRepository,
-            ActiviteRepositoryPort activiteRepository) {
-        return new UpdateActiviteUseCaseImpl(userRepository, activiteRepository);
+            ActiviteRepositoryPort activiteRepository,
+            SpringCompanyRepository companyRepository) {
+        return new UpdateActiviteUseCaseImpl(userRepository, activiteRepository, companyRepository);
     }
 
     @Bean
     public DeleteActiviteUseCase deleteActiviteUseCase(UserRepositoryPort userRepository,
-            ActiviteRepositoryPort activiteRepository) {
-        return new DeleteActiviteUseCaseImpl(userRepository, activiteRepository);
+            ActiviteRepositoryPort activiteRepository,
+            SpringCompanyRepository companyRepository) {
+        return new DeleteActiviteUseCaseImpl(userRepository, activiteRepository, companyRepository);
     }
 }

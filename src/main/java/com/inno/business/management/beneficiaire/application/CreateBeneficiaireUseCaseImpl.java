@@ -40,9 +40,9 @@ public class CreateBeneficiaireUseCaseImpl implements CreateBeneficiaireUseCase 
         var site = siteRepository.findById(cmd.siteId())
                 .orElseThrow(() -> new SiteNotFoundException(cmd.siteId().toString()));
 
-        // Vérifie que la société du site appartient à l'owner
-        if (!companyRepository.existsByIdAndUserId(site.getSocieteId(), owner.getId()))
-                throw new UnauthorizedAccessException();
+        boolean autorise = companyRepository.existsByIdAndUserId(site.getSocieteId(), owner.getId())
+                        || companyRepository.existsByIdAndManagerId(site.getSocieteId(), owner.getId());
+        if (!autorise) throw new UnauthorizedAccessException();
 
         // Récupère la societeId depuis le site pour le stocker dans le bénéficiaire
         UUID societeId = site.getSocieteId();

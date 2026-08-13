@@ -44,11 +44,15 @@ public class CreateReservationUseCaseImpl implements CreateReservationUseCase {
         BeneficiaireJpaEntity benef = beneficiaireRepo.findById(cmd.beneficiaireId())
                 .orElseThrow(() -> new RuntimeException(
                 "Bénéficiaire introuvable : " + cmd.beneficiaireId()));
+        // Accès : owner OU manager assigné à la société
+        boolean autorise = companyRepository.existsByIdAndUserId(benef.getSocieteId(), owner.getId())
+                        || companyRepository.existsByIdAndManagerId(benef.getSocieteId(), owner.getId());
+        if (!autorise) throw new UnauthorizedAccessException();
 
-        // Vérifie appartenance au groupe
-        if (!companyRepository.existsByIdAndUserId(benef.getSocieteId(), owner.getId())) {
-            throw new UnauthorizedAccessException();
-        }
+        // La réservation appartient au GROUPE (owner racine), même créée par un manager
+        UUID ownerId = "ROLE_MANAGER".equals(owner.getRole())
+                ? owner.getCreatedByUserId()
+                : owner.getId();
 
         // Calcul de la route via OSRM
         CalculateRouteUseCase.RouteResult route = calculateRoute.execute(
@@ -57,7 +61,7 @@ public class CreateReservationUseCaseImpl implements CreateReservationUseCase {
 
         Reservation reservation = new Reservation(
                 UUID.randomUUID(),
-                owner.getId(),
+                ownerId,
                 cmd.beneficiaireId(),
                 cmd.typeCourse(),
                 cmd.modeHoraire(),

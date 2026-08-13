@@ -24,9 +24,13 @@ public class CreateShiftUseCaseImpl implements CreateShiftUseCase {
         User owner = userRepository.findByEmail(cmd.ownerEmail())
                 .orElseThrow(() -> new RuntimeException("Utilisateur non trouvé"));
 
+        UUID ownerId = "ROLE_MANAGER".equals(owner.getRole())
+                ? owner.getCreatedByUserId()
+                : owner.getId();
+                
         Shift shift = new Shift(
                 UUID.randomUUID(),
-                owner.getId(),
+                ownerId,
                 cmd.nom(),
                 cmd.horaires().stream()
                         .map(h -> new ShiftHoraire(

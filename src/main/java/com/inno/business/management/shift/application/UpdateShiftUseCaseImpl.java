@@ -26,8 +26,11 @@ public class UpdateShiftUseCaseImpl implements UpdateShiftUseCase {
     public Shift execute(UpdateShiftCommand cmd) {
         User owner = userRepository.findByEmail(cmd.ownerEmail())
                 .orElseThrow(() -> new RuntimeException("Utilisateur non trouvé"));
+        UUID ownerId = "ROLE_MANAGER".equals(owner.getRole())
+                ? owner.getCreatedByUserId()
+                : owner.getId();
 
-        if (!shiftRepository.existsByIdAndOwnerId(cmd.shiftId(), owner.getId())) {
+        if (!shiftRepository.existsByIdAndOwnerId(cmd.shiftId(), ownerId)) {
             throw new UnauthorizedAccessException();
         }
 

@@ -33,9 +33,9 @@ public class UpdateBeneficiaireUseCaseImpl implements UpdateBeneficiaireUseCase 
         Beneficiaire existing = beneficiaireRepository.findById(cmd.beneficiaireId())
                 .orElseThrow(() -> new BeneficiaireNotFoundException(cmd.beneficiaireId().toString()));
 
-        if (!companyRepository.existsByIdAndUserId(existing.getSocieteId(), owner.getId())) {
-            throw new UnauthorizedAccessException();
-        }
+        boolean autorise = companyRepository.existsByIdAndUserId(existing.getSocieteId(), owner.getId())
+                        || companyRepository.existsByIdAndManagerId(existing.getSocieteId(), owner.getId());
+        if (!autorise) throw new UnauthorizedAccessException();
 
         StatutBeneficiaire statut = cmd.statut() != null
                 ? StatutBeneficiaire.valueOf(cmd.statut().toUpperCase())
